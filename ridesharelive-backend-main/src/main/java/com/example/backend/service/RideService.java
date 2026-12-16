@@ -5,6 +5,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import javax.crypto.Mac;
@@ -30,7 +31,26 @@ public class RideService {
     private String rideOtpSecret;
 
     public Ride bookRide(Ride ride) {
-        double rate = switch (ride.getRideCategory() == null ? "" : ride.getRideCategory()) {
+        ride.setFare(calculateFare(ride.getRideCategory(), ride.getDistanceKm()));
+        if (ride.getPickupLatitude() != null || ride.getPickupLongitude() != null) {
+            validateCoordinates(ride.getPickupLatitude(), ride.getPickupLongitude());
+        }
+        return rideRepository.save(ride);
+    }
+
+    public Map<String, Double> getFareQuotes(Double distanceKm) {
+        validateDistance(distanceKm);
+        return Map.of(
+                "Bike", calculateFare("Bike", distanceKm),
+                "Car", calculateFare("Car", distanceKm),
+                "Premium", calculateFare("Premium", distanceKm),
+                "Car XL", calculateFare("Car XL", distanceKm),
+                "Parcel Bike", calculateFare("Parcel Bike", distanceKm));
+    }
+
+    private double calculateFare(String rideCategory, Double distanceKm) {
+        validateDistance(distanceKm);
+        double rate = switch (rideCategory == null ? "" : rideCategory) {
             case "Bike" -> 10;
             case "Parcel Bike" -> 10.5;
             case "Car" -> 13;
@@ -38,15 +58,13 @@ public class RideService {
             case "Car XL" -> 15;
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a valid ride category");
         };
-        if (ride.getDistanceKm() == null || !Double.isFinite(ride.getDistanceKm())
-                || ride.getDistanceKm() <= 0 || ride.getDistanceKm() > 1000) {
+        return Math.round(rate * distanceKm * 100.0) / 100.0;
+    }
+
+    private void validateDistance(Double distanceKm) {
+        if (distanceKm == null || !Double.isFinite(distanceKm) || distanceKm <= 0 || distanceKm > 1000) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A valid route distance is required");
         }
-        ride.setFare(Math.round(rate * ride.getDistanceKm() * 100.0) / 100.0);
-        if (ride.getPickupLatitude() != null || ride.getPickupLongitude() != null) {
-            validateCoordinates(ride.getPickupLatitude(), ride.getPickupLongitude());
-        }
-        return rideRepository.save(ride);
     }
 
     public Ride updateStatus(Long rideId, Ride.Status status, User driver, String otp) {

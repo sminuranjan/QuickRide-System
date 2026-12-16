@@ -348,31 +348,26 @@ function App() {
                   {
                     title: "Bike",
                     desc: "Quick trips through the city",
-                    rate: "₹10/km",
                     icon: "🚗",
                   },
                   {
                     title: "Car",
                     desc: "Comfortable everyday rides",
-                    rate: "₹13/km",
                     icon: "🚕",
                   },
                   {
                     title: "Premium",
                     desc: "A little extra comfort on the way",
-                    rate: "₹14/km",
                     icon: "👑",
                   },
                   {
                     title: "Car XL",
                     desc: "More room for people and bags",
-                    rate: "₹15/km",
                     icon: "🚙",
                   },
                   {
                     title: "Parcel Bike",
                     desc: "Send parcels across town",
-                    rate: "₹10.50/km",
                     icon: "📦",
                   },
                 ].map((s) => (
@@ -383,7 +378,7 @@ function App() {
                     <div className="text-4xl mb-2">{s.icon}</div>
                     <h3 className="font-bold text-xl mb-2">{s.title}</h3>
                     <p className="mb-2 text-center">{s.desc}</p>
-                    <div className="mb-4 text-lg font-extrabold text-emerald-900">{s.rate}</div>
+                    <div className="mb-4 text-sm font-semibold text-slate-500">Fare shown before you request</div>
                     <button type="button" onClick={() => openAuth("signup", "RIDER", true)} className="service-action">Choose this ride <span aria-hidden="true">→</span></button>
                   </div>
                 ))}

@@ -5,11 +5,11 @@ import GoogleLocationInput from "./GoogleLocationInput.jsx";
 import { geocodeAddress, getRoadRoute } from "./googleMaps.js";
 
 const VEHICLES = [
-  { name: "Bike", rate: 10, icon: "🏍️" },
-  { name: "Car", rate: 13, icon: "🚗" },
-  { name: "Premium", rate: 14, icon: "✨" },
-  { name: "Car XL", rate: 15, icon: "🚙" },
-  { name: "Parcel Bike", rate: 10.5, icon: "📦" },
+  { name: "Bike", icon: "🏍️" },
+  { name: "Car", icon: "🚗" },
+  { name: "Premium", icon: "✨" },
+  { name: "Car XL", icon: "🚙" },
+  { name: "Parcel Bike", icon: "📦" },
 ];
 const PAYMENT_MODES = ["CASH", "Card", "Wallet"];
 
@@ -20,6 +20,7 @@ export default function RideBookingForm({ onBook }) {
   const [dropPlace, setDropPlace] = useState(null);
   const [locatingPickup, setLocatingPickup] = useState(false);
   const [trip, setTrip] = useState(null);
+  const [fareQuotes, setFareQuotes] = useState({});
   const [rideType, setRideType] = useState("");
   const [paymentMode, setPaymentMode] = useState("CASH");
   const [busy, setBusy] = useState(false);
@@ -30,12 +31,14 @@ export default function RideBookingForm({ onBook }) {
     setPickup(value);
     setPickupPlace(null);
     setTrip(null);
+    setFareQuotes({});
     setRideType("");
   };
   const changeDrop = (value) => {
     setDrop(value);
     setDropPlace(null);
     setTrip(null);
+    setFareQuotes({});
     setRideType("");
   };
 
@@ -53,6 +56,7 @@ export default function RideBookingForm({ onBook }) {
         setPickup(label);
         setPickupPlace({ label, point });
         setTrip(null);
+        setFareQuotes({});
         setRideType("");
         setLocatingPickup(false);
       },
@@ -73,14 +77,18 @@ export default function RideBookingForm({ onBook }) {
     }
     setBusy(true);
     try {
+      const token = localStorage.getItem("token");
+      if (!token) throw new Error("Please sign in to see your trip fare.");
       const resolvedPickup = pickupPlace?.point ? pickupPlace : await geocodeAddress(pickup);
       const resolvedDrop = dropPlace?.point ? dropPlace : await geocodeAddress(drop);
       const route = await getRoadRoute(resolvedPickup.point, resolvedDrop.point);
+      const quotes = await apiRequest("/rides/quotes", "POST", { distanceKm: route.distanceKm }, token);
       setPickup(resolvedPickup.label);
       setPickupPlace(resolvedPickup);
       setDrop(resolvedDrop.label);
       setDropPlace(resolvedDrop);
       setTrip(route);
+      setFareQuotes(quotes);
       setRideType("");
     } catch (err) {
       setError(err.message);
@@ -121,6 +129,7 @@ export default function RideBookingForm({ onBook }) {
       setDrop("");
       setDropPlace(null);
       setTrip(null);
+      setFareQuotes({});
       setRideType("");
       setPaymentMode("CASH");
       onBook?.();
@@ -131,9 +140,7 @@ export default function RideBookingForm({ onBook }) {
     }
   };
 
-  const selectedFare = rideType && trip
-    ? Math.round(VEHICLES.find((vehicle) => vehicle.name === rideType).rate * trip.distanceKm * 100) / 100
-    : null;
+  const selectedFare = rideType ? fareQuotes[rideType] ?? null : null;
 
   return (
     <section className="relative flex min-h-[70vh] w-full flex-col items-center justify-center bg-cover bg-center py-10" style={{ backgroundImage: `url(${quickRideBg})` }}>
@@ -170,12 +177,12 @@ export default function RideBookingForm({ onBook }) {
                 <legend className="mb-3 font-bold text-slate-900">Choose a vehicle</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {VEHICLES.map((vehicle) => {
-                    const price = Math.round(vehicle.rate * trip.distanceKm * 100) / 100;
+                    const price = fareQuotes[vehicle.name];
                     const selected = rideType === vehicle.name;
                     return (
                       <button key={vehicle.name} type="button" onClick={() => setRideType(vehicle.name)} aria-pressed={selected} className={`flex items-center justify-between rounded-xl border p-4 text-left transition ${selected ? "border-blue-600 bg-blue-50 ring-2 ring-blue-200" : "border-slate-200 hover:border-blue-300 hover:bg-slate-50"}`}>
-                        <span className="flex items-center gap-3"><span className="text-2xl" aria-hidden="true">{vehicle.icon}</span><span><span className="block font-bold text-slate-900">{vehicle.name}</span><span className="text-xs text-slate-500">₹{vehicle.rate}/km</span></span></span>
-                        <span className="font-extrabold text-slate-900">₹{price.toFixed(2)}</span>
+                        <span className="flex items-center gap-3"><span className="text-2xl" aria-hidden="true">{vehicle.icon}</span><span><span className="block font-bold text-slate-900">{vehicle.name}</span><span className="text-xs text-slate-500">Distance-based fare</span></span></span>
+                        <span className="font-extrabold text-slate-900">{price == null ? "—" : `₹${Number(price).toFixed(2)}`}</span>
                       </button>
                     );
                   })}
@@ -193,8 +200,8 @@ export default function RideBookingForm({ onBook }) {
                 </div>
               </fieldset>
 
-              <button type="button" onClick={bookRide} disabled={busy || !rideType} className="w-full rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white shadow hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
-                {busy ? "Sending request…" : selectedFare == null ? "Select a vehicle to continue" : `Confirm & request ${rideType} · ₹${selectedFare.toFixed(2)}`}
+              <button type="button" onClick={bookRide} disabled={busy || !rideType || selectedFare == null} className="w-full rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white shadow hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
+                {busy ? "Sending request…" : selectedFare == null ? "Select a vehicle to continue" : `Confirm & request ${rideType} · ₹${Number(selectedFare).toFixed(2)}`}
               </button>
             </div>
           )}

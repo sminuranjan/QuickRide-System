@@ -11,14 +11,6 @@ The key is included in browser code by Vite, so restrict it by HTTP referrer and
 
 ## Ride categories and fares
 
-Drivers register for one category: Bike, Car, Premium, Car XL, or Parcel Bike. New ride requests are shown only to drivers in that category. The server calculates the fare from the route distance sent by the Maps Routes API:
-
-| Category | Rate |
-| --- | ---: |
-| Bike | ₹10/km |
-| Car | ₹13/km |
-| Premium | ₹14/km |
-| Car XL | ₹15/km |
-| Parcel Bike | ₹10.50/km |
+Drivers register for one category: Bike, Car, Premium, Car XL, or Parcel Bike. New ride requests are shown only to drivers in that category. Per-kilometer rates are applied internally; riders see the route distance and calculated trip fare before requesting a ride.
 
 Driver dashboards poll for matching ride requests while open. QuickRide Captains can enable browser notifications; those notifications require the dashboard to remain open.

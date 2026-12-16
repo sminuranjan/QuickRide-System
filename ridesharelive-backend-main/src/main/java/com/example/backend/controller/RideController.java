@@ -44,6 +44,17 @@ public class RideController {
         return ResponseEntity.ok(savedRide);
     }
 
+    @PostMapping("/quotes")
+    public ResponseEntity<?> getFareQuotes(
+            @RequestBody FareQuoteRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User rider = userService.findByEmail(userDetails.getUsername()).orElseThrow();
+        if (!"RIDER".equalsIgnoreCase(rider.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Only riders can request fare quotes");
+        }
+        return ResponseEntity.ok(rideService.getFareQuotes(request.getDistanceKm()));
+    }
+
     @PostMapping("/status/{rideId}")
     public ResponseEntity<?> updateStatus(
             @PathVariable Long rideId,
@@ -148,6 +159,11 @@ public class RideController {
     public static class DriverLocationRequest {
         private Double latitude;
         private Double longitude;
+    }
+
+    @Data
+    public static class FareQuoteRequest {
+        private Double distanceKm;
     }
 }
 
