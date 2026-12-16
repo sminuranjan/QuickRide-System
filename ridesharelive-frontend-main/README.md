@@ -1,12 +1,24 @@
-# React + Vite
+# Rapido ride demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Google Maps setup
 
-Currently, two official plugins are available:
+The booking flow uses Google Maps Places suggestions, address geocoding, and Maps Routes road distance. Enable the Maps JavaScript API, Places API, Geocoding API, and Routes API in a Google Cloud project, then create a browser key restricted to the app's website origins and those APIs.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Local development: copy `.env.example` to `.env` and set `VITE_GOOGLE_MAPS_API_KEY`.
+- Render: set `VITE_GOOGLE_MAPS_API_KEY` in the static site's environment settings before building the frontend.
 
-## Expanding the ESLint configuration
+The key is included in browser code by Vite, so restrict it by HTTP referrer and API. Without a configured key, rider booking cannot look up typed addresses or calculate a route fare; other app screens remain available.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Ride categories and fares
+
+Drivers register for one category: Bike, Car, Premium, Car XL, or Parcel Bike. New ride requests are shown only to drivers in that category. The server calculates the fare from the route distance sent by the Maps Routes API:
+
+| Category | Rate |
+| --- | ---: |
+| Bike | ₹10/km |
+| Car | ₹13/km |
+| Premium | ₹14/km |
+| Car XL | ₹15/km |
+| Parcel Bike | ₹10.50/km |
+
+Driver dashboards poll for matching ride requests while open. Drivers can enable browser notifications; those notifications require the dashboard to remain open.

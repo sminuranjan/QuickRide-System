@@ -7,6 +7,8 @@ import RiderLocationShare from "./RiderLocationShare.jsx";
 export default function RideStatus({ ride, onComplete }) {
 
   const [currentRide, setCurrentRide] = useState(ride);
+  const [startOtp, setStartOtp] = useState("");
+  const [arrivalError, setArrivalError] = useState("");
   const token = localStorage.getItem("token");
 
   useEffect(() => {
@@ -50,11 +52,24 @@ export default function RideStatus({ ride, onComplete }) {
     }
   }, [currentRide?.status, onComplete]);
 
+  useEffect(() => {
+    if (currentRide?.status !== "ARRIVED") {
+      setStartOtp("");
+      return undefined;
+    }
+    let active = true;
+    apiRequest(`/rides/${currentRide.id}/start-otp`, "GET", null, token)
+      .then((data) => { if (active) setStartOtp(data.otp); })
+      .catch((error) => { if (active) setArrivalError(error.message); });
+    return () => { active = false; };
+  }, [currentRide?.id, currentRide?.status, token]);
+
   if (!currentRide) return null;
 
   const statusSteps = [
     "REQUESTED",
     "ACCEPTED",
+    "ARRIVED",
     "PICKED",
     "COMPLETED"
   ];
@@ -112,6 +127,11 @@ export default function RideStatus({ ride, onComplete }) {
         </p>
 
         <p>
+          Vehicle: <strong>{currentRide.rideCategory || "—"}</strong>
+          {currentRide.distanceKm != null && <> · Route: <strong>{Number(currentRide.distanceKm).toFixed(1)} km</strong></>}
+        </p>
+
+        <p>
           Status: <strong>{currentRide.status}</strong>
         </p>
 
@@ -125,9 +145,35 @@ export default function RideStatus({ ride, onComplete }) {
         <p className="mt-6 rounded-lg bg-blue-50 p-4 text-sm text-blue-800">
           Your map will appear after a driver accepts the ride and shares their location.
         </p>
-      ) : currentRide.status === "ACCEPTED" || currentRide.status === "PICKED" ? (
+      ) : ["ACCEPTED", "ARRIVED", "PICKED"].includes(currentRide.status) ? (
         <div className="mt-6">
           <RiderLocationShare rideId={currentRide.id} status={currentRide.status} token={token} />
+          {currentRide.status === "ACCEPTED" && currentRide.driverArrivalReported
+            && currentRide.pickupLatitude == null && currentRide.pickupLongitude == null && (
+              <div className="my-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <p className="font-semibold text-amber-900">The driver reported reaching your typed pickup.</p>
+                <p className="mt-1 text-sm text-amber-800">Confirm the driver is physically with you to reveal the ride start code.</p>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setArrivalError("");
+                    try {
+                      const updated = await apiRequest(`/rides/${currentRide.id}/confirm-arrival`, "POST", null, token);
+                      setCurrentRide(updated);
+                    } catch (error) { setArrivalError(error.message); }
+                  }}
+                  className="mt-3 rounded-lg bg-amber-600 px-4 py-2 font-semibold text-white hover:bg-amber-700"
+                >Confirm driver is here</button>
+              </div>
+            )}
+          {arrivalError && <p role="alert" className="my-3 text-sm text-red-700">{arrivalError}</p>}
+          {currentRide.status === "ARRIVED" && (
+            <div className="my-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+              <p className="font-semibold text-emerald-900">Your ride start code</p>
+              <p className="my-2 font-mono text-4xl font-bold tracking-[0.3em] text-emerald-800" aria-live="polite">{startOtp || "••••••"}</p>
+              <p className="text-sm text-emerald-800">Give this code to your driver only when you are ready to start the ride.</p>
+            </div>
+          )}
           <LiveDriverMap
             driverLatitude={currentRide.driverLatitude}
             driverLongitude={currentRide.driverLongitude}
@@ -135,6 +181,8 @@ export default function RideStatus({ ride, onComplete }) {
             riderLatitude={currentRide.riderLatitude}
             riderLongitude={currentRide.riderLongitude}
             riderUpdatedAt={currentRide.riderLocationUpdatedAt}
+            pickupLatitude={currentRide.pickupLatitude}
+            pickupLongitude={currentRide.pickupLongitude}
           />
         </div>
       ) : null}

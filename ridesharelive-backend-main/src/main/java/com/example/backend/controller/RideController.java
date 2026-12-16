@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.CacheControl;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +34,9 @@ public class RideController {
     @PostMapping("/book")
     public ResponseEntity<?> bookRide(@RequestBody Ride ride, @AuthenticationPrincipal UserDetails userDetails) {
         User rider = userService.findByEmail(userDetails.getUsername()).orElseThrow();
+        if (!"RIDER".equalsIgnoreCase(rider.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Only riders can book a ride");
+        }
         ride.setRiderId(rider.getId());
         ride.setStatus(Ride.Status.REQUESTED);
         Ride savedRide = rideService.bookRide(ride);
@@ -47,8 +51,36 @@ public class RideController {
             @AuthenticationPrincipal UserDetails userDetails) {
         Ride.Status status = Ride.Status.valueOf(req.get("status"));
         User driver = userService.findByEmail(userDetails.getUsername()).orElseThrow();
-        Ride updated = rideService.updateStatus(rideId, status, driver);
+        Ride updated = rideService.updateStatus(rideId, status, driver, req.get("otp"));
         return ResponseEntity.ok(updated);
+    }
+
+    @PostMapping("/{rideId}/arrived")
+    public ResponseEntity<?> reportDriverArrival(
+            @PathVariable Long rideId,
+            @RequestBody DriverLocationRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User driver = userService.findByEmail(userDetails.getUsername()).orElseThrow();
+        Ride updated = rideService.reportDriverArrival(
+                rideId, driver, request.getLatitude(), request.getLongitude());
+        return ResponseEntity.ok(updated);
+    }
+
+    @PostMapping("/{rideId}/confirm-arrival")
+    public ResponseEntity<?> confirmDriverArrival(
+            @PathVariable Long rideId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User rider = userService.findByEmail(userDetails.getUsername()).orElseThrow();
+        return ResponseEntity.ok(rideService.confirmDriverArrival(rideId, rider));
+    }
+
+    @GetMapping("/{rideId}/start-otp")
+    public ResponseEntity<?> getRideStartOtp(
+            @PathVariable Long rideId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User rider = userService.findByEmail(userDetails.getUsername()).orElseThrow();
+        String otp = rideService.getStartOtp(rideId, rider);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("otp", otp));
     }
 
     @PostMapping("/{rideId}/location")
@@ -89,8 +121,12 @@ public class RideController {
     }
 
     @GetMapping("/requested")
-    public ResponseEntity<?> getRequestedRides() {
-        return ResponseEntity.ok(rideService.getRequestedRides());
+    public ResponseEntity<?> getRequestedRides(@AuthenticationPrincipal UserDetails userDetails) {
+        User driver = userService.findByEmail(userDetails.getUsername()).orElseThrow();
+        if (!"DRIVER".equalsIgnoreCase(driver.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Only drivers can view ride requests");
+        }
+        return ResponseEntity.ok(rideService.getRequestedRides(driver));
     }
 
     @GetMapping("/status/{rideId}")

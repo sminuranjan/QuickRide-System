@@ -1,22 +1,35 @@
 import { useEffect, useState } from "react";
 import img1 from "./assets/1.png";
 import img2 from "./assets/2.png";
-import quickRideLogo from "./assets/quickride-system.svg";
+import rapidoLogo from "./assets/rapido.png";
+import rapidoHero from "./assets/rapidobg.png";
 import Login from "./Login";
 import Signup from "./Signup";
 import RiderDashboard from "./pages/RiderDashboard";
 import DriverDashboard from "./pages/DriverDashboard";
+import LicenseReviewDashboard from "./pages/LicenseReviewDashboard";
 
 function App() {
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState("login");
+  const [authNotice, setAuthNotice] = useState("");
+  const [signupRole, setSignupRole] = useState("RIDER");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [role, setRole] = useState(
     localStorage.getItem("role")?.toLowerCase() || "guest"
   );
   const [currentPage, setCurrentPage] = useState("home");
 
-  const handleSignup = () => {
+  const openAuth = (mode = "login", requestedRole = "RIDER") => {
+    setAuthMode(mode);
+    setSignupRole(requestedRole);
+    setAuthNotice("");
+    setShowAuth(true);
+  };
+
+  const handleSignup = (result) => {
     setAuthMode("login");
+    setAuthNotice(result?.message || "");
   };
 
   const handleLogin = (data) => {
@@ -31,40 +44,62 @@ function App() {
     localStorage.removeItem("token");
     localStorage.removeItem("name");
     localStorage.removeItem("role");
+    localStorage.removeItem("userId");
   };
 
   useEffect(() => {
     if (role === "rider") setCurrentPage("rider");
     else if (role === "driver") setCurrentPage("driver");
+    else if (role === "admin") setCurrentPage("admin");
     else setCurrentPage("home");
   }, [role]);
+
+  useEffect(() => {
+    if (!showAuth) return undefined;
+    const closeOnEscape = (event) => { if (event.key === "Escape") setShowAuth(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [showAuth]);
 
   return (
     <div className="app-shell flex flex-col min-h-screen bg-gray-50 w-full">
       {/* Header */}
       <header className="site-header text-white">
-        <div className="container mx-auto flex justify-between items-center py-4 px-6">
+        <div className="container mx-auto flex items-center justify-between gap-5 px-6 py-3">
+          <a href="#home" className="flex shrink-0 items-center gap-3" aria-label="Rapido home">
+            <span className="brand-logo-frame"><img src={rapidoLogo} alt="Rapido Captain logo" /></span>
+            <span className="font-extrabold text-xl tracking-tight">Rapido <span className="brand-header-caption">Ride with freedom</span></span>
+          </a>
+          {role === "guest" && (
+            <nav className="hidden items-center gap-7 text-sm font-semibold text-white/85 md:flex" aria-label="Main navigation">
+              <a className="brand-nav-link" href="#how-it-works">How it works</a>
+              <a className="brand-nav-link" href="#services">Our rides</a>
+              <a className="brand-nav-link" href="#safety">Safety</a>
+            </nav>
+          )}
           <div className="flex items-center gap-2">
-            <span className="brand-mark text-2xl">↗</span>
-            <span className="font-bold text-xl tracking-tight">RideShare</span>
-          </div>
-          <div>
-            {role === "guest" ? (
-              <button
-                className="bg-white text-blue-600 px-4 py-2 rounded hover:bg-blue-100"
-                onClick={() => setShowAuth(true)}
-              >
-                Login/Signup
-              </button>
-            ) : (
-              <button
-                className="bg-white text-blue-600 px-4 py-2 rounded hover:bg-blue-100"
-                onClick={handleLogout}
-              >
-                Logout
+            {role === "guest" && (
+              <button type="button" className="header-menu-button md:hidden" aria-label="Toggle navigation menu" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>
+                {mobileMenuOpen ? "×" : "☰"}
               </button>
             )}
+            {role === "guest" ? (
+              <>
+                <button className="header-login" onClick={() => openAuth("login")}>Log in</button>
+                <button className="header-signup hidden sm:block" onClick={() => openAuth("signup", "RIDER")}>Get started <span aria-hidden="true">↗</span></button>
+              </>
+            ) : (
+              <button className="header-login" onClick={handleLogout}>Log out</button>
+            )}
           </div>
+          {mobileMenuOpen && role === "guest" && (
+            <nav className="brand-mobile-nav md:hidden" aria-label="Mobile navigation">
+              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How it works <span>→</span></a>
+              <a href="#services" onClick={() => setMobileMenuOpen(false)}>Our rides <span>→</span></a>
+              <a href="#safety" onClick={() => setMobileMenuOpen(false)}>Safety <span>→</span></a>
+              <button onClick={() => { setMobileMenuOpen(false); openAuth("signup", "DRIVER"); }}>Drive with Rapido <span>↗</span></button>
+            </nav>
+          )}
         </div>
       </header>
 
@@ -82,41 +117,39 @@ function App() {
           <RiderDashboard />
         ) : currentPage === "driver" ? (
           <DriverDashboard />
+        ) : currentPage === "admin" ? (
+          <LicenseReviewDashboard />
         ) : (
           <>
-            <section className="py-16 w-full bg-gray-100 flex flex-col md:flex-row items-center justify-center gap-12">
+            <section id="home" className="brand-hero w-full flex flex-col md:flex-row items-center justify-center gap-12">
               <div className="flex-1 flex flex-col justify-center items-start max-w-xl px-6">
+                <div className="brand-eyebrow"><span className="brand-eyebrow-dot" /> YOUR CITY. YOUR RIDE.</div>
                 <h2 className="text-4xl font-bold mb-2 text-gray-900">
-                  Get Quick Rides, <br />
-                  <span className="inline-block border-b-4 border-yellow-400 pb-1">
-                    Low Fares
-                  </span>
+                  Move your way.<br />
+                  <span className="inline-block border-b-4 border-yellow-400 pb-1">Ride Rapido.</span>
                 </h2>
                 <p className="text-xl text-gray-700 mb-8 mt-4">
-                  In Rapido we ensure our customers get rides quickly at the
-                  most affordable prices.
+                  Two wheels, four wheels, and your next adventure. Book a ride with clear fares and live trip updates.
                 </p>
-				<button
-				  onClick={() => {
-				    setAuthMode("login");
-				    setShowAuth(true);
-				  }}
-				  className="bg-gray-900 text-white font-semibold px-8 py-3 rounded"
-				>
-				  Login to Book a Ride
-				</button>
+                <div className="flex w-full flex-wrap gap-3">
+                  <button onClick={() => openAuth("signup", "RIDER")} className="hero-cta text-white">Book a ride <span aria-hidden="true">→</span></button>
+                  <button onClick={() => openAuth("signup", "DRIVER")} className="hero-captain-cta">Drive with Rapido <span aria-hidden="true">↗</span></button>
+                </div>
+                <div className="hero-assurance"><span>✓</span> Live ride updates <span className="assurance-divider">·</span> Clear category fares</div>
               </div>
-              <div className="flex-1 flex justify-center items-center max-w-lg px-6">
+              <div className="hero-image-wrap flex-1 flex justify-center items-center max-w-lg px-6">
+                <div className="hero-image-orbit" />
                 <img
                   src={img1}
-                  alt="Services"
+                  alt="Rapido bike, auto, parcel and car services"
                   className="rounded-2xl object-cover w-full h-80"
                 />
+                <div className="hero-image-tag"><span>✦</span> Your ride is a tap away</div>
               </div>
             </section>
 
             {/* How It Works Section */}
-            <section className="py-16 w-full bg-gradient-to-r from-yellow-50 to-blue-50">
+            <section id="how-it-works" className="py-16 w-full bg-gradient-to-r from-yellow-50 to-blue-50">
               <h2 className="text-3xl font-bold text-center mb-10 text-gray-900">
                 How It Works
               </h2>
@@ -283,7 +316,7 @@ function App() {
             </section>
 
             {/* About Section (Safety for all) */}
-            <section className="py-16 w-full bg-white flex flex-col md:flex-row items-center justify-center gap-12">
+            <section id="safety" className="py-16 w-full bg-white flex flex-col md:flex-row items-center justify-center gap-12">
               <div className="flex-1 flex justify-center items-center max-w-lg px-6 order-1 md:order-none">
                 <img
                   src={img2}
@@ -300,110 +333,71 @@ function App() {
                   At Rapido, your safety is our priority. We're dedicated to
                   making every ride safe and comfortable.
                 </p>
-                <a
-                  href="#"
-                  className="text-blue-700 text-lg font-semibold hover:underline flex items-center"
-                >
-                  Know More <span className="ml-1">&gt;</span>
-                </a>
+                <button onClick={() => openAuth("signup", "RIDER")} className="safety-cta">Ride with peace of mind <span aria-hidden="true">→</span></button>
               </div>
             </section>
 
             {/* Services Section */}
-            <section className="py-16 bg-gray-100 w-full">
+            <section id="services" className="py-16 bg-gray-100 w-full">
               <h2 className="text-3xl font-bold text-center mb-10">
                 Our Services
               </h2>
               <div className="flex flex-wrap justify-center gap-6 w-full">
                 {[
                   {
-                    title: "Economy",
-                    desc: "Affordable rides for everyday travel",
-                    features: [
-                      "Up to 4 passengers",
-                      "Standard vehicles",
-                      "Best value",
-                    ],
+                    title: "Bike",
+                    desc: "Quick trips through the city",
+                    rate: "₹10/km",
                     icon: "🚗",
                   },
                   {
-                    title: "Comfort",
-                    desc: "Enhanced comfort with premium vehicles",
-                    features: [
-                      "Up to 4 passengers",
-                      "Premium vehicles",
-                      "Extra legroom",
-                    ],
-                    icon: "🚙",
+                    title: "Car",
+                    desc: "Comfortable everyday rides",
+                    rate: "₹13/km",
+                    icon: "🚕",
                   },
                   {
                     title: "Premium",
-                    desc: "Luxury rides for special occasions",
-                    features: [
-                      "Up to 4 passengers",
-                      "Luxury vehicles",
-                      "Professional drivers",
-                    ],
+                    desc: "A little extra comfort on the way",
+                    rate: "₹14/km",
                     icon: "👑",
                   },
                   {
-                    title: "XL",
-                    desc: "Spacious rides for groups",
-                    features: [
-                      "Up to 6 passengers",
-                      "Large vehicles",
-                      "Perfect for groups",
-                    ],
-                    icon: "👥",
+                    title: "Car XL",
+                    desc: "More room for people and bags",
+                    rate: "₹15/km",
+                    icon: "🚙",
+                  },
+                  {
+                    title: "Parcel Bike",
+                    desc: "Send parcels across town",
+                    rate: "₹10.50/km",
+                    icon: "📦",
                   },
                 ].map((s) => (
                   <div
                     key={s.title}
-                    className="bg-white rounded-xl p-6 w-64 flex flex-col items-center"
+                    className="brand-service-card bg-white rounded-xl p-6 w-64 flex flex-col items-center"
                   >
                     <div className="text-4xl mb-2">{s.icon}</div>
                     <h3 className="font-bold text-xl mb-2">{s.title}</h3>
                     <p className="mb-2 text-center">{s.desc}</p>
-                    <ul className="text-green-600 text-sm list-inside list-disc">
-                      {s.features.map((f) => (
-                        <li key={f}>{f}</li>
-                      ))}
-                    </ul>
+                    <div className="mb-4 text-lg font-extrabold text-emerald-900">{s.rate}</div>
+                    <button type="button" onClick={() => openAuth("signup", "RIDER")} className="service-action">Choose this ride <span aria-hidden="true">→</span></button>
                   </div>
                 ))}
               </div>
             </section>
 
-            {/* Download Section */}
-            <section className="py-16 bg-black w-full">
-              <h2 className="text-3xl font-bold text-center mb-8 text-white">
-                Download Now
-              </h2>
-              <div className="flex flex-col md:flex-row justify-center items-center gap-8 w-full">
-                <div className="flex flex-col items-center">
-                  <img
-                    src={quickRideLogo}
-                    alt="QuickRide System logo"
-                    className="w-20 h-20 mb-4 rounded-lg"
-                  />
-                  <div className="text-white text-center font-semibold">
-                    QuickRide System
-                    <br />
-                    Book Rides
-                  </div>
-                </div>
-                <div className="flex flex-col items-center">
-                  <img
-                    src={quickRideLogo}
-                    alt="QuickRide System logo"
-                    className="mb-4 h-20 w-20 rounded-2xl"
-                  />
-                  <div className="text-white text-center font-semibold">
-                    QuickRide System
-                    <br />
-                    Drive & Earn
-                  </div>
-                </div>
+            <section className="brand-bottom-cta w-full px-6 py-16 text-center">
+              <div className="bottom-cta-glow" />
+              <img src={rapidoLogo} alt="Rapido Captain" className="bottom-cta-logo" />
+              <p className="brand-eyebrow justify-center"><span className="brand-eyebrow-dot" /> RIDE. EARN. REPEAT.</p>
+              <h2 className="mb-3 text-3xl font-extrabold text-white md:text-4xl">Your next ride starts here.</h2>
+              <p className="mx-auto mb-7 max-w-xl text-white/70">Book a ride or join the Rapido captain community. Your city is ready.</p>
+              <div className="relative z-10 flex flex-wrap justify-center gap-3">
+                <button onClick={() => openAuth("signup", "RIDER")} className="bottom-cta-button">Ride with Rapido <span aria-hidden="true">→</span></button>
+                <button onClick={() => openAuth("signup", "DRIVER")} className="bottom-cta-outline">Become a Captain <span aria-hidden="true">↗</span></button>
               </div>
             </section>
           </>
@@ -411,49 +405,55 @@ function App() {
       </main>
 
       {showAuth && (
-        <div className="auth-backdrop fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowAuth(false); }}>
-          <div className="auth-card bg-white rounded-xl p-8 w-full max-w-md relative">
-            <h2 className="text-2xl font-bold mb-4">
-              {authMode === "login" ? "Login" : "Sign Up"}
-            </h2>
-            <div className="flex gap-2 mb-4">
-              <button
-                className={`flex-1 py-2 rounded ${
-                  authMode === "login"
-                    ? "bg-blue-600 text-white"
-                    : "bg-gray-200 text-gray-900"
-                }`}
-                onClick={() => setAuthMode("login")}
-              >
-                Login
-              </button>
-              <button
-                className={`flex-1 py-2 rounded ${
-                  authMode === "signup"
-                    ? "bg-blue-600 text-white"
-                    : "bg-gray-200 text-gray-900"
-                }`}
-                onClick={() => setAuthMode("signup")}
-              >
-                Sign Up
-              </button>
-            </div>
-            {authMode === "login" ? (
-              <Login onLogin={handleLogin} />
-            ) : (
-              <Signup onSignup={handleSignup} />
-            )}
-            <button
-              className="absolute top-2 right-2 text-gray-900 bg-white rounded-full w-8 h-8 flex items-center justify-center text-2xl"
-              onClick={() => setShowAuth(false)}
-            >
-              X
-            </button>
+        <div className="auth-backdrop fixed inset-0 z-50 flex items-center justify-center" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowAuth(false); }}>
+          <div className="auth-card relative grid w-full max-w-5xl grid-cols-1 overflow-hidden bg-white p-0 md:grid-cols-[0.9fr_1.1fr]" role="dialog" aria-modal="true" aria-labelledby="auth-heading">
+            <aside className="auth-brand-panel relative hidden min-h-[630px] flex-col justify-between overflow-hidden p-9 text-white md:flex">
+              <img src={rapidoHero} alt="Rapido captain welcoming a rider" className="auth-brand-photo" />
+              <div className="auth-brand-shade" />
+              <div className="relative z-10 flex items-center gap-3">
+                <span className="brand-logo-frame"><img src={rapidoLogo} alt="Rapido Captain logo" /></span>
+                <span className="text-xl font-extrabold">Rapido</span>
+              </div>
+              <div className="relative z-10 pb-3">
+                <span className="auth-brand-kicker">YOUR CITY, YOUR WAY</span>
+                <h3 className="mb-3 mt-3 text-4xl font-extrabold leading-tight">Good journeys<br />begin together.</h3>
+                <p className="max-w-sm text-sm leading-6 text-white/85">Get where you’re going with a ride that fits your day.</p>
+                <div className="mt-7 flex items-center gap-2 text-sm font-semibold"><span className="auth-brand-check">✓</span> Live trip updates <span className="px-1 text-white/50">·</span> Clear fares</div>
+              </div>
+            </aside>
+
+            <section className="auth-form-panel relative p-6 sm:p-9 md:p-11">
+              <button aria-label="Close sign in dialog" className="auth-close absolute right-4 top-4" onClick={() => setShowAuth(false)}>×</button>
+              <div className="mb-7 flex items-center gap-3 md:hidden">
+                <span className="brand-logo-frame"><img src={rapidoLogo} alt="Rapido Captain logo" /></span>
+                <span className="font-extrabold text-emerald-950">Rapido</span>
+              </div>
+              <p className="auth-form-eyebrow">WELCOME TO RAPIDO</p>
+              <h2 id="auth-heading" className="mt-2 text-3xl font-extrabold text-slate-950">
+                {authMode === "login" ? "Welcome back" : signupRole === "DRIVER" ? "Join as a Captain" : "Create your account"}
+              </h2>
+              <p className="mb-6 mt-2 text-sm leading-6 text-slate-600">
+                {authMode === "login" ? "Sign in to continue your journey." : signupRole === "DRIVER" ? "Set up your vehicle category and driver details." : "A smoother ride is just around the corner."}
+              </p>
+              {authNotice && <p role="status" className="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-900">{authNotice}</p>}
+              <div className="auth-mode-switch mb-6" role="tablist" aria-label="Account access">
+                <button role="tab" aria-selected={authMode === "login"} className={authMode === "login" ? "auth-mode-active" : ""} onClick={() => { setAuthNotice(""); setAuthMode("login"); }}>Log in</button>
+                <button role="tab" aria-selected={authMode === "signup"} className={authMode === "signup" ? "auth-mode-active" : ""} onClick={() => { setAuthNotice(""); setAuthMode("signup"); }}>Sign up</button>
+              </div>
+              {authMode === "login" ? (
+                <Login onLogin={handleLogin} />
+              ) : (
+                <Signup initialRole={signupRole} onRoleChange={setSignupRole} onSignup={handleSignup} />
+              )}
+              <p className="auth-privacy-note">By continuing, you agree to use your Rapido account responsibly.</p>
+            </section>
           </div>
         </div>
       )}
-      <footer className="bg-gray-900 text-white py-4 text-center mt-auto">
-        &copy; 2025 RideShare. All rights reserved.
+      <footer className="brand-footer text-white">
+        <a href="#home" className="flex items-center gap-3" aria-label="Back to Rapido home"><span className="brand-logo-frame"><img src={rapidoLogo} alt="Rapido Captain logo" /></span><span className="font-bold">Rapido</span></a>
+        <span>© 2026 Rapido Ride Demo. Built for riders and Captains.</span>
+        <a href="#home" className="footer-top-link">Back to top ↑</a>
       </footer>
     </div>
   );

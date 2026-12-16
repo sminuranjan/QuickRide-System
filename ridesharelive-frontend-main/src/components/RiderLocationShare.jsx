@@ -46,7 +46,7 @@ export default function RiderLocationShare({ rideId, status, token }) {
     };
   }, [rideId, sharing, token]);
 
-  if (status !== "ACCEPTED" && status !== "PICKED") return null;
+  if (!["ACCEPTED", "ARRIVED", "PICKED"].includes(status)) return null;
 
   const stopSharing = async () => {
     setSharing(false);

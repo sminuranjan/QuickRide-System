@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "../api.jsx";
 
 export default function DriverLocationShare({ rideId, status, token }) {
-  const [sharing, setSharing] = useState(status === "ACCEPTED" || status === "PICKED");
+  const [sharing, setSharing] = useState(["ACCEPTED", "ARRIVED", "PICKED"].includes(status));
   const [message, setMessage] = useState("");
   const watchId = useRef(null);
   const lastSentAt = useRef(0);
@@ -53,7 +53,7 @@ export default function DriverLocationShare({ rideId, status, token }) {
     };
   }, [rideId, sharing, token]);
 
-  if (status !== "ACCEPTED" && status !== "PICKED") return null;
+  if (!["ACCEPTED", "ARRIVED", "PICKED"].includes(status)) return null;
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3">

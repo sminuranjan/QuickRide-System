@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import RideHistory from "../components/RideHistory.jsx";
 import DriverLocationShare from "../components/DriverLocationShare.jsx";
 import LiveDriverMap from "../components/LiveDriverMap.jsx";
@@ -10,6 +10,12 @@ export default function DriverDashboard() {
   const [error, setError] = useState("");
   const [assignedRides, setAssignedRides] = useState([]);
   const [history, setHistory] = useState([]);
+  const [startCodes, setStartCodes] = useState({});
+  const [newRequestAlert, setNewRequestAlert] = useState(null);
+  const [notificationPermission, setNotificationPermission] = useState(() => (
+    "Notification" in window ? Notification.permission : "unsupported"
+  ));
+  const knownRequestIds = useRef(null);
 
   const token = localStorage.getItem("token");
   const myUserId = localStorage.getItem("userId");
@@ -19,12 +25,24 @@ export default function DriverDashboard() {
     try {
       const active = await apiRequest("/rides/requested", "GET", null, token);
       setActiveRides(active);
+      const known = knownRequestIds.current;
+      const incoming = known === null ? [] : active.filter((ride) => !known.has(ride.id));
+      knownRequestIds.current = new Set([...(known || []), ...active.map((ride) => ride.id)]);
+      if (incoming.length > 0) {
+        const first = incoming[0];
+        setNewRequestAlert({ count: incoming.length, ride: first });
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(`${incoming.length} new ${incoming.length === 1 ? "ride request" : "ride requests"} for your vehicle`, {
+            body: `${first.rideCategory}: ${first.pickupLocation} → ${first.dropLocation} · ₹${first.fare}`,
+          });
+        }
+      }
       const all = await apiRequest("/rides/history", "GET", null, token);
       const mine = all.filter(
         (ride) => ride.driverId && myUserId && ride.driverId.toString() === myUserId
       );
       setAssignedRides(
-        mine.filter((ride) => ["ACCEPTED", "PICKED"].includes(ride.status))
+        mine.filter((ride) => ["ACCEPTED", "ARRIVED", "PICKED"].includes(ride.status))
       );
       setHistory(
         mine.filter((ride) => ride.status === "COMPLETED")
@@ -55,13 +73,40 @@ export default function DriverDashboard() {
     }
   };
 
-  const updateStatus = async (rideId, status) => {
+  const enableNotifications = async () => {
+    if (!("Notification" in window)) return;
+    const permission = await Notification.requestPermission();
+    setNotificationPermission(permission);
+  };
+
+  const updateStatus = async (rideId, status, otp = "") => {
     try {
-      await apiRequest(`/rides/status/${rideId}`, "POST", { status }, token);
+      await apiRequest(`/rides/status/${rideId}`, "POST", { status, ...(otp ? { otp } : {}) }, token);
       fetchRides();
     } catch (err) {
       setError("Failed " + err.message);
     }
+  };
+
+  const reportArrival = (rideId) => {
+    setError("");
+    if (!navigator.geolocation) {
+      setError("Location is required to confirm that you reached pickup.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          await apiRequest(`/rides/${rideId}/arrived`, "POST", {
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+          }, token);
+          await fetchRides();
+        } catch (err) { setError(err.message); }
+      },
+      (err) => setError(`Location is required to report arrival: ${err.message}`),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+    );
   };
 
   return (
@@ -93,6 +138,20 @@ export default function DriverDashboard() {
         </div>
       </div>
       {/* End Welcome Banner */}
+      {notificationPermission === "default" && (
+        <button type="button" onClick={enableNotifications} className="mb-4 rounded-lg border border-blue-300 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-900">
+          Enable browser notifications for matching ride requests
+        </button>
+      )}
+      {notificationPermission === "denied" && (
+        <p className="mb-4 text-sm text-slate-600">Browser notifications are blocked. Keep this dashboard open to see in-app ride request alerts.</p>
+      )}
+      {newRequestAlert && (
+        <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
+          <div><strong>New matching ride request{newRequestAlert.count === 1 ? "" : "s"}!</strong><p className="text-sm">{newRequestAlert.ride.rideCategory} · {newRequestAlert.ride.pickupLocation} → {newRequestAlert.ride.dropLocation} · ₹{newRequestAlert.ride.fare}</p></div>
+          <button type="button" className="rounded border border-emerald-400 px-3 py-1 text-sm font-semibold" onClick={() => setNewRequestAlert(null)}>Dismiss</button>
+        </div>
+      )}
       {error && <div className="text-red-500 mb-4">{error}</div>}
       {loading ? (
         <div>Loading...</div>
@@ -109,7 +168,7 @@ export default function DriverDashboard() {
                     {ride.pickupLocation} → {ride.dropLocation}
                   </div>
                   <div className="text-slate-600">
-                    Fare: ₹{ride.fare} · Status: {ride.status}
+                    {ride.rideCategory} · {Number(ride.distanceKm || 0).toFixed(1)} km · Fare: ₹{ride.fare} · Status: {ride.status}
                   </div>
                   <DriverLocationShare
                     rideId={ride.id}
@@ -124,15 +183,44 @@ export default function DriverDashboard() {
                       riderLatitude={ride.riderLatitude}
                       riderLongitude={ride.riderLongitude}
                       riderUpdatedAt={ride.riderLocationUpdatedAt}
+                      pickupLatitude={ride.pickupLatitude}
+                      pickupLongitude={ride.pickupLongitude}
                     />
                   </div>
                   {ride.status === "ACCEPTED" && (
-                    <button
-                      className="mt-4 rounded bg-yellow-500 px-4 py-2 text-white"
-                      onClick={() => updateStatus(ride.id, "PICKED")}
-                    >
-                      Picked up rider
-                    </button>
+                    <div className="mt-4">
+                      <button
+                        className="rounded bg-yellow-500 px-4 py-2 font-semibold text-white"
+                        onClick={() => reportArrival(ride.id)}
+                      >
+                        I’m at the pickup location
+                      </button>
+                      {ride.driverArrivalReported && ride.pickupLatitude == null && ride.pickupLongitude == null && (
+                        <p className="mt-2 text-sm text-amber-800">Waiting for the rider to confirm you are there.</p>
+                      )}
+                    </div>
+                  )}
+                  {ride.status === "ARRIVED" && (
+                    <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
+                      <label htmlFor={`start-code-${ride.id}`} className="mb-2 block font-semibold text-blue-900">Enter the rider’s six-digit start code</label>
+                      <div className="flex flex-wrap gap-3">
+                        <input
+                          id={`start-code-${ride.id}`}
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          maxLength={6}
+                          pattern="[0-9]{6}"
+                          value={startCodes[ride.id] || ""}
+                          onChange={(event) => setStartCodes((current) => ({ ...current, [ride.id]: event.target.value.replace(/\D/g, "").slice(0, 6) }))}
+                          className="w-44 rounded border border-blue-300 px-3 py-2 font-mono text-lg tracking-widest"
+                        />
+                        <button
+                          className="rounded bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
+                          disabled={(startCodes[ride.id] || "").length !== 6}
+                          onClick={() => updateStatus(ride.id, "PICKED", startCodes[ride.id])}
+                        >Start ride</button>
+                      </div>
+                    </div>
                   )}
                   {ride.status === "PICKED" && (
                     <button
@@ -201,26 +289,6 @@ export default function DriverDashboard() {
                         Accept
                       </button>
                     )}
-                    {ride.status === "ACCEPTED" &&
-                      ride.driverId &&
-                      ride.driverId.toString() === myUserId && (
-                        <button
-                          className="bg-yellow-500 text-white px-4 py-2 rounded"
-                          onClick={() => updateStatus(ride.id, "PICKED")}
-                        >
-                          Picked
-                        </button>
-                      )}
-                    {ride.status === "PICKED" &&
-                      ride.driverId &&
-                      ride.driverId.toString() === myUserId && (
-                        <button
-                          className="bg-green-600 text-white px-4 py-2 rounded"
-                          onClick={() => updateStatus(ride.id, "COMPLETED")}
-                        >
-                          Complete
-                        </button>
-                      )}
                   </div>
                 </div>
               ))}

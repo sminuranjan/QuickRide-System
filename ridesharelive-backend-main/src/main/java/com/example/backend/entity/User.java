@@ -1,5 +1,7 @@
 package com.example.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.time.Instant;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,6 +34,21 @@ public class User {
 
     @Column(length = 20)
     private String role;
+
+    @Column(name = "vehicle_category", length = 30)
+    private String vehicleCategory;
+
+    @JsonIgnore
+    @Column(name = "driving_license_number", length = 512)
+    private String drivingLicenseNumber;
+
+    @Column(name = "license_verification_status", length = 20)
+    private String licenseVerificationStatus;
+
+    private Instant licenseReviewedAt;
+
+    @Column(length = 254)
+    private String licenseReviewedBy;
 
     // User.builder().name().email()
 }

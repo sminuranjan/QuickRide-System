@@ -33,6 +33,10 @@ services:
         value: https://ridesharelive-demo.onrender.com,http://localhost:5173,http://127.0.0.1:5173
       - key: JWT_SECRET
         generateValue: true
+      - key: RIDE_OTP_SECRET
+        generateValue: true
+      - key: LICENSE_ENCRYPTION_SECRET
+        generateValue: true
 
   - type: web
     name: ridesharelive-demo
@@ -43,6 +47,8 @@ services:
     envVars:
       - key: VITE_API_BASE_URL
         value: https://ridesharelive-demo-api.onrender.com
+      - key: VITE_GOOGLE_MAPS_API_KEY
+        sync: false
 
 databases:
   - name: ridesharelive-demo-db

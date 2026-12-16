@@ -1,5 +1,6 @@
 package com.example.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -25,7 +26,11 @@ public class Ride {
 
     private String pickupLocation;
     private String dropLocation;
+    private Double pickupLatitude;
+    private Double pickupLongitude;
     private Double fare;
+    private Double distanceKm;
+    private String rideCategory;
 
     private Long driverId;
     private Long riderId;
@@ -38,13 +43,20 @@ public class Ride {
     private Double riderLongitude;
     private Instant riderLocationUpdatedAt;
 
+    private Boolean driverArrivalReported;
+
+    @JsonIgnore
+    private String startOtpNonce;
+
+    private Integer startOtpAttempts;
+
     private String paymentMode;
 
     @Enumerated(EnumType.STRING)
     private Status status;
 
     public enum Status {
-        REQUESTED, ACCEPTED, PICKED, COMPLETED
+        REQUESTED, ACCEPTED, ARRIVED, PICKED, COMPLETED
     }
 
 } 

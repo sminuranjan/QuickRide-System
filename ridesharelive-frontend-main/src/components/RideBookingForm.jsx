@@ -1,311 +1,207 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import rapidoBg from "../assets/rapidobg.png";
 import { apiRequest } from "../api.jsx";
+import GoogleLocationInput from "./GoogleLocationInput.jsx";
+import { geocodeAddress, getRoadRoute } from "./googleMaps.js";
+
+const VEHICLES = [
+  { name: "Bike", rate: 10, icon: "🏍️" },
+  { name: "Car", rate: 13, icon: "🚗" },
+  { name: "Premium", rate: 14, icon: "✨" },
+  { name: "Car XL", rate: 15, icon: "🚙" },
+  { name: "Parcel Bike", rate: 10.5, icon: "📦" },
+];
+const PAYMENT_MODES = ["CASH", "Card", "Wallet"];
 
 export default function RideBookingForm({ onBook }) {
   const [pickup, setPickup] = useState("");
+  const [pickupPlace, setPickupPlace] = useState(null);
   const [drop, setDrop] = useState("");
-  const [rideType, setRideType] = useState("Economy");
-const [paymentMode, setPaymentMode] = useState("CASH");
-  const [fare, setFare] = useState(null);
-  const [estimate, setEstimate] = useState(null);
+  const [dropPlace, setDropPlace] = useState(null);
+  const [locatingPickup, setLocatingPickup] = useState(false);
+  const [trip, setTrip] = useState(null);
+  const [rideType, setRideType] = useState("");
+  const [paymentMode, setPaymentMode] = useState("CASH");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Home/Office and frequent locations
-  const home = "Kondapur";
-  const office = "HitechCity";
-  const [recent, setRecent] = useState([]);
-
-  useEffect(() => {
-    const rec = JSON.parse(localStorage.getItem("recentLocations") || "[]");
-    setRecent(rec);
-  }, []);
-  // pickup3,drop3
-  //[pickup1,drop1,pickup2,drop2]
-  const saveRecent = (pickup, drop) => {
-    let rec = JSON.parse(localStorage.getItem("recentLocations") || "[]");
-    rec = rec.filter((l) => l.pickup != pickup || l.drop !== drop);
-    rec.unshift({ pickup, drop });
-    if (rec.length > 5) rec = rec.slice(0, 5);
-    localStorage.setItem("recentLocations", JSON.stringify(rec));
-    setRecent(rec);
+  const changePickup = (value) => {
+    setPickup(value);
+    setPickupPlace(null);
+    setTrip(null);
+    setRideType("");
+  };
+  const changeDrop = (value) => {
+    setDrop(value);
+    setDropPlace(null);
+    setTrip(null);
+    setRideType("");
   };
 
-  useEffect(() => {
-    if (pickup && drop) {
-      const baseFare = 50;
-      const typeMultiplier =
-        rideType === "XL"
-          ? 2
-          : rideType === "Premium"
-          ? 1.5
-          : rideType === "Comfort"
-          ? 1.2
-          : 1;
-      setFare(baseFare * typeMultiplier);
-      setEstimate("15-20 min");
-    } else {
-      setFare(null);
-      setEstimate(null);
+  const useCurrentPickup = () => {
+    setError("");
+    if (!navigator.geolocation) {
+      setError("This browser does not support live location. Choose a pickup suggestion instead.");
+      return;
     }
-  }, [pickup, drop, rideType]);
+    setLocatingPickup(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const point = { lat: coords.latitude, lng: coords.longitude };
+        const label = `My current location (${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)})`;
+        setPickup(label);
+        setPickupPlace({ label, point });
+        setTrip(null);
+        setRideType("");
+        setLocatingPickup(false);
+      },
+      (locationError) => {
+        setError(`Could not get your location: ${locationError.message}`);
+        setLocatingPickup(false);
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+    );
+  };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const confirmRoute = async () => {
+    setError("");
+    setSuccess("");
+    if ((!pickupPlace?.point && !pickup.trim()) || (!dropPlace?.point && !drop.trim())) {
+      setError("Enter both pickup and drop locations, or use your live pickup location.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const resolvedPickup = pickupPlace?.point ? pickupPlace : await geocodeAddress(pickup);
+      const resolvedDrop = dropPlace?.point ? dropPlace : await geocodeAddress(drop);
+      const route = await getRoadRoute(resolvedPickup.point, resolvedDrop.point);
+      setPickup(resolvedPickup.label);
+      setPickupPlace(resolvedPickup);
+      setDrop(resolvedDrop.label);
+      setDropPlace(resolvedDrop);
+      setTrip(route);
+      setRideType("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const bookRide = async () => {
     setError("");
     setSuccess("");
     const token = localStorage.getItem("token");
     if (!token) {
-      setError("Please Login");
+      setError("Please log in before requesting a ride.");
       return;
     }
+    if (!trip || !rideType) {
+      setError("Confirm the route and select a vehicle category first.");
+      return;
+    }
+    setBusy(true);
     try {
       const ride = {
-        pickupLocation: pickup,
-        dropLocation: drop,
-        fare,
+        pickupLocation: pickupPlace.label,
+        pickupLatitude: pickupPlace.point.lat,
+        pickupLongitude: pickupPlace.point.lng,
+        dropLocation: dropPlace.label,
+        fare: selectedFare,
+        distanceKm: trip.distanceKm,
+        rideCategory: rideType,
         status: "REQUESTED",
-        rideType,
         paymentMode,
       };
       await apiRequest("/rides/book", "POST", ride, token);
-      setSuccess("Ride Booked Successfully");
+      setSuccess(`Ride request sent to ${rideType} drivers.`);
       setPickup("");
+      setPickupPlace(null);
       setDrop("");
-      setFare(null);
-      setEstimate(null);
-      setRideType("Economy");
-      setPaymentMode("Cash");
-      saveRecent(pickup, drop);
-      onBook && onBook();
+      setDropPlace(null);
+      setTrip(null);
+      setRideType("");
+      setPaymentMode("CASH");
+      onBook?.();
     } catch (err) {
-      setError("Error" + err.message);
+      setError(err.message);
+    } finally {
+      setBusy(false);
     }
   };
 
+  const selectedFare = rideType && trip
+    ? Math.round(VEHICLES.find((vehicle) => vehicle.name === rideType).rate * trip.distanceKm * 100) / 100
+    : null;
+
   return (
-    <section
-      className="relative flex flex-col items-center justify-center min-h-[70vh] w-full"
-      style={{
-        backgroundImage: `url(${rapidoBg})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
-    >
-      <div className="absolute inset-0 bg-white/40 backdrop-blur-sm"></div>
-      <div className="relative z-10 flex flex-col items-center w-full max-w-3xl mx-auto p-8 rounded-xl shadow-lg bg-white/90">
-        <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-2 text-center">
-          Bharat Moves On Rapido!
-        </h1>
-        <p className="text-lg text-gray-700 mb-6 text-center">
-          Fast, safe, and affordable rides at your fingertips.
-        </p>
-        {/* Safety Tips Banner */}
-        <div className="w-full mb-4">
-          <div className="flex items-center gap-3 bg-blue-50 border-l-4 border-blue-400 rounded-lg p-3 shadow">
-            <span className="text-blue-500 text-2xl">🦺</span>
-            <span className="text-gray-800 font-medium">
-              Safety First: Always verify your driver and vehicle before
-              starting your ride. Share your trip with loved ones for extra
-              peace of mind.
-            </span>
-          </div>
+    <section className="relative flex min-h-[70vh] w-full flex-col items-center justify-center bg-cover bg-center py-10" style={{ backgroundImage: `url(${rapidoBg})` }}>
+      <div className="absolute inset-0 bg-white/50 backdrop-blur-sm" />
+      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center rounded-2xl bg-white/95 p-6 shadow-xl md:p-8">
+        <h1 className="mb-2 text-center text-4xl font-extrabold text-slate-900">Bharat Moves On Rapido!</h1>
+        <p className="mb-6 text-center text-slate-600">Choose your pickup and destination to compare ride fares.</p>
+
+        <div className="mb-6 w-full rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
+          Choose a Google Maps suggestion or type a location for address lookup. We calculate the driving distance for the fare. You can also use your current location as pickup.
         </div>
-        {/* Promo/Offers Section */}
-        <div className="w-full mb-4">
-          <div className="flex items-center gap-3 bg-yellow-50 border-l-4 border-yellow-400 rounded-lg p-3 shadow animate-pulse">
-            <span className="text-yellow-500 text-2xl">🎁</span>
-            <span className="text-gray-800 font-medium">
-              Special Offer: Get 20% off on your first ride! Use code{" "}
-              <span className="font-bold text-yellow-700">RAPIDO20</span>
-            </span>
-          </div>
-        </div>
-        {/* Feature Highlights Section */}
-        <div className="w-full mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="flex flex-col items-center bg-green-50 rounded-lg p-4 shadow">
-              <span className="text-green-600 text-3xl mb-2">⚡</span>
-              <span className="font-semibold text-gray-800 mb-1">
-                Instant Booking
-              </span>
-              <span className="text-gray-600 text-sm text-center">
-                Book a ride in seconds with real-time driver matching.
-              </span>
-            </div>
-            <div className="flex flex-col items-center bg-blue-50 rounded-lg p-4 shadow">
-              <span className="text-blue-600 text-3xl mb-2">🛡️</span>
-              <span className="font-semibold text-gray-800 mb-1">
-                Verified Drivers
-              </span>
-              <span className="text-gray-600 text-sm text-center">
-                All drivers are background-checked for your safety.
-              </span>
-            </div>
-            <div className="flex flex-col items-center bg-purple-50 rounded-lg p-4 shadow">
-              <span className="text-purple-600 text-3xl mb-2">💳</span>
-              <span className="font-semibold text-gray-800 mb-1">
-                Multiple Payment Options
-              </span>
-              <span className="text-gray-600 text-sm text-center">
-                Pay with cash, card, or wallet—your choice, every time.
-              </span>
-            </div>
-          </div>
-        </div>
-        {/* Frequent/Recent Locations */}
-        {recent.length > 0 && (
-          <div className="mb-4 w-full">
-            <div className="font-semibold mb-1 text-gray-700">
-              Frequent Locations:
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {recent.map((loc, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className="bg-yellow-50 border border-yellow-200 rounded-full px-4 py-1 text-sm font-medium flex items-center gap-1 hover:bg-yellow-100 transition"
-                  onClick={() => {
-                    setPickup(loc.pickup);
-                    setDrop(loc.drop);
-                  }}
-                >
-                  <span className="text-blue-500">📍</span> {loc.pickup}{" "}
-                  <span className="text-gray-400">→</span>{" "}
-                  <span className="text-green-500">🏁</span> {loc.drop}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        <form className="space-y-4 w-full" onSubmit={handleSubmit}>
+
+        <div className="w-full space-y-5">
           <div>
-            <label className="block font-semibold mb-1">Pickup Location</label>
-            <input
-              type="text"
-              className="w-full border rounded px-3 py-2 bg-white text-gray-900"
-              value={pickup}
-              onChange={(e) => setPickup(e.target.value)}
-              required
-            />
-            {/* Quick Select for Pickup */}
-            <div className="flex gap-2 mt-2">
-              <span className="font-medium text-sm text-gray-600">
-                Quick Select:
-              </span>
-              <button
-                type="button"
-                className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-1 font-semibold flex items-center gap-1 hover:bg-blue-100 transition"
-                onClick={() => setPickup(home)}
-              >
-                <span className="text-blue-600">🏠</span> Home
-              </button>
-              <button
-                type="button"
-                className="bg-purple-50 border border-purple-200 rounded-lg px-3 py-1 font-semibold flex items-center gap-1 hover:bg-purple-100 transition"
-                onClick={() => setPickup(office)}
-              >
-                <span className="text-purple-600">🏢</span> Office
-              </button>
-            </div>
+            <GoogleLocationInput label="Pickup location" value={pickup} onChange={changePickup} onSelect={(place) => { setPickupPlace(place); setTrip(null); setRideType(""); }} selectedPlace={pickupPlace} placeholder="Search pickup address" />
+            <button type="button" onClick={useCurrentPickup} disabled={locatingPickup} className="mt-2 rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:opacity-60">
+              {locatingPickup ? "Getting your location…" : "Use my live location for pickup"}
+            </button>
           </div>
-          <div>
-            <label className="block font-semibold mb-1">Destination</label>
-            <input
-              type="text"
-              className="w-full border rounded px-3 py-2 bg-white text-gray-900"
-              value={drop}
-              onChange={(e) => setDrop(e.target.value)}
-              required
-            />
-            {/* Quick Select for Drop */}
-            <div className="flex gap-2 mt-2">
-              <span className="font-medium text-sm text-gray-600">
-                Quick Select:
-              </span>
-              <button
-                type="button"
-                className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-1 font-semibold flex items-center gap-1 hover:bg-blue-100 transition"
-                onClick={() => setDrop(home)}
-              >
-                <span className="text-blue-600">🏠</span> Home
+          <GoogleLocationInput label="Drop location" value={drop} onChange={changeDrop} onSelect={(place) => { setDropPlace(place); setTrip(null); setRideType(""); }} selectedPlace={dropPlace} placeholder="Search destination" />
+
+          <button type="button" onClick={confirmRoute} disabled={busy || !pickup.trim() || !drop.trim()} className="w-full rounded-xl bg-blue-700 px-5 py-3 font-bold text-white shadow hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">
+            {busy && !trip ? "Calculating road distance…" : "Confirm locations"}
+          </button>
+
+          {trip && (
+            <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 md:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-4">
+                <span className="font-semibold text-slate-800">Road distance: {trip.distanceKm.toFixed(1)} km</span>
+                <span className="text-sm text-slate-600">Estimated drive: {trip.durationMinutes} min</span>
+              </div>
+
+              <fieldset>
+                <legend className="mb-3 font-bold text-slate-900">Choose a vehicle</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {VEHICLES.map((vehicle) => {
+                    const price = Math.round(vehicle.rate * trip.distanceKm * 100) / 100;
+                    const selected = rideType === vehicle.name;
+                    return (
+                      <button key={vehicle.name} type="button" onClick={() => setRideType(vehicle.name)} aria-pressed={selected} className={`flex items-center justify-between rounded-xl border p-4 text-left transition ${selected ? "border-blue-600 bg-blue-50 ring-2 ring-blue-200" : "border-slate-200 hover:border-blue-300 hover:bg-slate-50"}`}>
+                        <span className="flex items-center gap-3"><span className="text-2xl" aria-hidden="true">{vehicle.icon}</span><span><span className="block font-bold text-slate-900">{vehicle.name}</span><span className="text-xs text-slate-500">₹{vehicle.rate}/km</span></span></span>
+                        <span className="font-extrabold text-slate-900">₹{price.toFixed(2)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend className="mb-3 font-bold text-slate-900">Payment option</legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {PAYMENT_MODES.map((mode) => (
+                    <button key={mode} type="button" onClick={() => setPaymentMode(mode)} aria-pressed={paymentMode === mode} className={`rounded-lg border px-3 py-3 font-semibold ${paymentMode === mode ? "border-blue-600 bg-blue-50 text-blue-800 ring-2 ring-blue-100" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
+                      {mode === "CASH" ? "💵 " : mode === "Card" ? "💳 " : "👛 "}{mode}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <button type="button" onClick={bookRide} disabled={busy || !rideType} className="w-full rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white shadow hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
+                {busy ? "Sending request…" : selectedFare == null ? "Select a vehicle to continue" : `Confirm & request ${rideType} · ₹${selectedFare.toFixed(2)}`}
               </button>
-              <button
-                type="button"
-                className="bg-purple-50 border border-purple-200 rounded-lg px-3 py-1 font-semibold flex items-center gap-1 hover:bg-purple-100 transition"
-                onClick={() => setDrop(office)}
-              >
-                <span className="text-purple-600">🏢</span> Office
-              </button>
-            </div>
-          </div>
-          <div>
-            <label className="block font-semibold mb-1">Ride Type</label>
-            <select
-              className="w-full border rounded px-3 py-2 bg-white text-gray-900"
-              value={rideType}
-              onChange={(e) => setRideType(e.target.value)}
-            >
-              <option>Economy</option>
-              <option>Comfort</option>
-              <option>Premium</option>
-              <option>XL</option>
-            </select>
-          </div>
-          {/* Payment Options as Cards */}
-          <div>
-            <label className="block font-semibold mb-1">Payment Mode</label>
-            <div className="flex gap-4">
-              {[
-                {
-                  mode: "CASH",
-                  icon: "💵",
-                  color: "bg-green-50 border-green-200",
-                  selected: paymentMode === "Cash",
-                },
-                {
-                  mode: "Card",
-                  icon: "💳",
-                  color: "bg-blue-50 border-blue-200",
-                  selected: paymentMode === "Card",
-                },
-                {
-                  mode: "Wallet",
-                  icon: "👛",
-                  color: "bg-purple-50 border-purple-200",
-                  selected: paymentMode === "Wallet",
-                },
-              ].map((opt) => (
-                <button
-                  type="button"
-                  key={opt.mode}
-                  className={`flex-1 border rounded-lg px-3 py-2 font-semibold flex flex-col items-center gap-1 hover:shadow transition focus:outline-none ${
-                    opt.color
-                  } ${opt.selected ? "ring-2 ring-blue-400" : ""}`}
-                  onClick={() => setPaymentMode(opt.mode)}
-                >
-                  <span className="text-2xl">{opt.icon}</span>
-                  <span>{opt.mode}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          {fare && (
-            <div className="text-green-700">
-              Estimated Fare: ₹{fare} | Time: {estimate}
             </div>
           )}
-          {error && <div className="text-red-500">{error}</div>}
-          {success && <div className="text-green-600">{success}</div>}
-          <button
-            type="submit"
-            className="w-full bg-blue-600 text-white py-2 rounded mt-4 hover:bg-blue-700 transition-all duration-200 shadow-lg"
-          >
-            Book Ride
-          </button>
-        </form>
+
+          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+          {success && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{success}</p>}
+        </div>
       </div>
     </section>
   );

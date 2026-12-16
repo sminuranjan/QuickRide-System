@@ -44,10 +44,10 @@ function distanceBetween(first, second) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function formatDistance(km) {
-  if (km == null) return "Waiting for both locations";
-  if (km < 1) return `About ${Math.round(km * 1000)} m apart (straight-line)`;
-  return `About ${km.toFixed(1)} km apart (straight-line)`;
+function formatDistance(km, target) {
+  if (km == null) return "Waiting for driver location";
+  if (km < 1) return `Driver is about ${Math.round(km * 1000)} m from ${target} (straight-line)`;
+  return `Driver is about ${km.toFixed(1)} km from ${target} (straight-line)`;
 }
 
 function directionsUrl(origin, destination) {
@@ -61,7 +61,7 @@ function directionsUrl(origin, destination) {
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
-export default function LiveDriverMap({ driverLatitude, driverLongitude, driverUpdatedAt, riderLatitude, riderLongitude, riderUpdatedAt }) {
+export default function LiveDriverMap({ driverLatitude, driverLongitude, driverUpdatedAt, riderLatitude, riderLongitude, riderUpdatedAt, pickupLatitude, pickupLongitude }) {
   const mapElement = useRef(null);
   const map = useRef(null);
   const markers = useRef({ driver: null, rider: null });
@@ -112,8 +112,11 @@ export default function LiveDriverMap({ driverLatitude, driverLongitude, driverU
   }, []);
 
   const driverPoint = validPoint(driverLatitude, driverLongitude);
-  const riderPoint = validPoint(riderLatitude, riderLongitude);
+  const liveRiderPoint = validPoint(riderLatitude, riderLongitude);
+  const pickupPoint = validPoint(pickupLatitude, pickupLongitude);
+  const riderPoint = liveRiderPoint || pickupPoint;
   const distanceKm = distanceBetween(driverPoint, riderPoint);
+  const distanceTargetLabel = liveRiderPoint ? "rider" : "pickup";
   const mapUrl = directionsUrl(riderPoint, driverPoint);
   const updatedLabel = driverUpdatedAt ? new Date(driverUpdatedAt).toLocaleTimeString() : null;
   const riderUpdatedLabel = riderUpdatedAt ? new Date(riderUpdatedAt).toLocaleTimeString() : null;
@@ -140,7 +143,7 @@ export default function LiveDriverMap({ driverLatitude, driverLongitude, driverU
       <div className="rounded-xl border border-slate-200 bg-white p-5 text-slate-800">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-semibold">Live ride locations</h3>
-          <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-800">{formatDistance(distanceKm)}</span>
+          <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-800">{formatDistance(distanceKm, distanceTargetLabel)}</span>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <LocationCard label="Driver" point={driverPoint} updated={updatedLabel} />
@@ -157,7 +160,7 @@ export default function LiveDriverMap({ driverLatitude, driverLongitude, driverU
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <div>
           <h3 className="font-semibold text-slate-800">Live ride locations</h3>
-          <p className="text-sm font-medium text-blue-700">{formatDistance(distanceKm)}</p>
+          <p className="text-sm font-medium text-blue-700">{formatDistance(distanceKm, distanceTargetLabel)}</p>
         </div>
         <span className="text-sm text-slate-500">
           {updatedLabel ? `Updated ${updatedLabel}` : "Waiting for driver location"}
@@ -170,7 +173,7 @@ export default function LiveDriverMap({ driverLatitude, driverLongitude, driverU
           <div ref={mapElement} className="h-80 w-full" aria-label="Map showing driver location" />
           {!driverPoint || !riderPoint ? (
             <p className="px-4 py-3 text-sm text-slate-600">
-              Both people can optionally share location to show the live distance.
+              The driver location updates automatically after accepting. Rider location sharing is optional; until then, distance is measured to the pickup point.
             </p>
           ) : null}
         </>
