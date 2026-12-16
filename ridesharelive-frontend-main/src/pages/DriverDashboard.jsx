@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import RideHistory from "../components/RideHistory.jsx";
 import DriverLocationShare from "../components/DriverLocationShare.jsx";
+import LiveDriverMap from "../components/LiveDriverMap.jsx";
 import { apiRequest } from "../api.jsx";
 
 export default function DriverDashboard() {
@@ -14,7 +15,6 @@ export default function DriverDashboard() {
   const myUserId = localStorage.getItem("userId");
 
   const fetchRides = useCallback(async () => {
-    setLoading(true);
     setError("");
     try {
       const active = await apiRequest("/rides/requested", "GET", null, token);
@@ -116,6 +116,16 @@ export default function DriverDashboard() {
                     status={ride.status}
                     token={token}
                   />
+                  <div className="mt-4">
+                    <LiveDriverMap
+                      driverLatitude={ride.driverLatitude}
+                      driverLongitude={ride.driverLongitude}
+                      driverUpdatedAt={ride.driverLocationUpdatedAt}
+                      riderLatitude={ride.riderLatitude}
+                      riderLongitude={ride.riderLongitude}
+                      riderUpdatedAt={ride.riderLocationUpdatedAt}
+                    />
+                  </div>
                   {ride.status === "ACCEPTED" && (
                     <button
                       className="mt-4 rounded bg-yellow-500 px-4 py-2 text-white"

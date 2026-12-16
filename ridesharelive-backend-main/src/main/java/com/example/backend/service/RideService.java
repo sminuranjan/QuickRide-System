@@ -43,6 +43,14 @@ public class RideService {
         }
 
         ride.setStatus(status);
+        if (status == Ride.Status.COMPLETED) {
+            ride.setDriverLatitude(null);
+            ride.setDriverLongitude(null);
+            ride.setDriverLocationUpdatedAt(null);
+            ride.setRiderLatitude(null);
+            ride.setRiderLongitude(null);
+            ride.setRiderLocationUpdatedAt(null);
+        }
         return rideRepository.save(ride);
     }
 
@@ -53,16 +61,56 @@ public class RideService {
         if (ride.getStatus() != Ride.Status.ACCEPTED && ride.getStatus() != Ride.Status.PICKED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Location sharing is only available during an active ride");
         }
-        if (latitude == null || longitude == null
-                || latitude < -90 || latitude > 90
-                || longitude < -180 || longitude > 180) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valid latitude and longitude are required");
-        }
+        validateCoordinates(latitude, longitude);
 
         ride.setDriverLatitude(latitude);
         ride.setDriverLongitude(longitude);
         ride.setDriverLocationUpdatedAt(Instant.now());
         return rideRepository.save(ride);
+    }
+
+    public Ride updateRiderLocation(Long rideId, User rider, Double latitude, Double longitude) {
+        Ride ride = rideRepository.findById(rideId).orElseThrow();
+        if (!"RIDER".equalsIgnoreCase(rider.getRole()) || !rider.getId().equals(ride.getRiderId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the rider on this ride can share location");
+        }
+        requireActiveRide(ride);
+        validateCoordinates(latitude, longitude);
+        ride.setRiderLatitude(latitude);
+        ride.setRiderLongitude(longitude);
+        ride.setRiderLocationUpdatedAt(Instant.now());
+        return rideRepository.save(ride);
+    }
+
+    public Ride stopLocationSharing(Long rideId, User user) {
+        Ride ride = rideRepository.findById(rideId).orElseThrow();
+        requireActiveRide(ride);
+        if (user.getId().equals(ride.getRiderId()) && "RIDER".equalsIgnoreCase(user.getRole())) {
+            ride.setRiderLatitude(null);
+            ride.setRiderLongitude(null);
+            ride.setRiderLocationUpdatedAt(null);
+        } else if (user.getId().equals(ride.getDriverId()) && "DRIVER".equalsIgnoreCase(user.getRole())) {
+            ride.setDriverLatitude(null);
+            ride.setDriverLongitude(null);
+            ride.setDriverLocationUpdatedAt(null);
+        } else {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only ride participants can stop sharing location");
+        }
+        return rideRepository.save(ride);
+    }
+
+    private void requireActiveRide(Ride ride) {
+        if (ride.getStatus() != Ride.Status.ACCEPTED && ride.getStatus() != Ride.Status.PICKED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Location sharing is only available during an accepted ride");
+        }
+    }
+
+    private void validateCoordinates(Double latitude, Double longitude) {
+        if (latitude == null || longitude == null
+                || latitude < -90 || latitude > 90
+                || longitude < -180 || longitude > 180) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valid latitude and longitude are required");
+        }
     }
 
     public boolean isRideParticipant(Ride ride, User user) {

@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { apiRequest } from "../api.jsx";
 import LiveDriverMap from "./LiveDriverMap.jsx";
+import RiderLocationShare from "./RiderLocationShare.jsx";
 
 export default function RideStatus({ ride, onComplete }) {
 
@@ -126,10 +127,14 @@ export default function RideStatus({ ride, onComplete }) {
         </p>
       ) : currentRide.status === "ACCEPTED" || currentRide.status === "PICKED" ? (
         <div className="mt-6">
+          <RiderLocationShare rideId={currentRide.id} status={currentRide.status} token={token} />
           <LiveDriverMap
-            latitude={currentRide.driverLatitude}
-            longitude={currentRide.driverLongitude}
-            updatedAt={currentRide.driverLocationUpdatedAt}
+            driverLatitude={currentRide.driverLatitude}
+            driverLongitude={currentRide.driverLongitude}
+            driverUpdatedAt={currentRide.driverLocationUpdatedAt}
+            riderLatitude={currentRide.riderLatitude}
+            riderLongitude={currentRide.riderLongitude}
+            riderUpdatedAt={currentRide.riderLocationUpdatedAt}
           />
         </div>
       ) : null}

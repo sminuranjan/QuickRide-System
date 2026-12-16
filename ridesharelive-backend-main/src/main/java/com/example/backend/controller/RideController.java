@@ -62,6 +62,25 @@ public class RideController {
         return ResponseEntity.ok(updated);
     }
 
+    @PostMapping("/{rideId}/rider-location")
+    public ResponseEntity<?> updateRiderLocation(
+            @PathVariable Long rideId,
+            @RequestBody DriverLocationRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User rider = userService.findByEmail(userDetails.getUsername()).orElseThrow();
+        Ride updated = rideService.updateRiderLocation(
+                rideId, rider, request.getLatitude(), request.getLongitude());
+        return ResponseEntity.ok(updated);
+    }
+
+    @PostMapping("/{rideId}/location/stop")
+    public ResponseEntity<?> stopLocationSharing(
+            @PathVariable Long rideId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = userService.findByEmail(userDetails.getUsername()).orElseThrow();
+        return ResponseEntity.ok(rideService.stopLocationSharing(rideId, user));
+    }
+
     @GetMapping("/history")
     public ResponseEntity<?> rideHistory(@AuthenticationPrincipal UserDetails userDetails) {
         User user = userService.findByEmail(userDetails.getUsername()).orElseThrow();

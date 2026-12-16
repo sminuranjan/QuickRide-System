@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "../api.jsx";
 
 export default function DriverLocationShare({ rideId, status, token }) {
-  const [sharing, setSharing] = useState(false);
+  const [sharing, setSharing] = useState(status === "ACCEPTED" || status === "PICKED");
   const [message, setMessage] = useState("");
   const watchId = useRef(null);
   const lastSentAt = useRef(0);
@@ -60,8 +60,15 @@ export default function DriverLocationShare({ rideId, status, token }) {
       <button
         type="button"
         onClick={() => {
-          setMessage("");
-          setSharing((current) => !current);
+          if (sharing) {
+            apiRequest(`/rides/${rideId}/location/stop`, "POST", null, token)
+              .then(() => setMessage("Location sharing stopped. Your location was removed from this ride."))
+              .catch((error) => setMessage(`Could not stop sharing: ${error.message}`));
+            setSharing(false);
+          } else {
+            setMessage("");
+            setSharing(true);
+          }
         }}
         className={`rounded px-4 py-2 font-semibold text-white ${
           sharing ? "bg-slate-600 hover:bg-slate-700" : "bg-emerald-600 hover:bg-emerald-700"

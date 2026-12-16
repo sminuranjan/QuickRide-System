@@ -34,6 +34,10 @@ public class Ride {
     private Double driverLongitude;
     private Instant driverLocationUpdatedAt;
 
+    private Double riderLatitude;
+    private Double riderLongitude;
+    private Instant riderLocationUpdatedAt;
+
     private String paymentMode;
 
     @Enumerated(EnumType.STRING)
