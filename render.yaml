@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: ridesharelive-demo-api
+    runtime: docker
+    rootDir: ridesharelive-backend-main
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: DATABASE_HOST
+        fromDatabase:
+          name: ridesharelive-demo-db
+          property: host
+      - key: DATABASE_PORT
+        fromDatabase:
+          name: ridesharelive-demo-db
+          property: port
+      - key: DATABASE_NAME
+        fromDatabase:
+          name: ridesharelive-demo-db
+          property: database
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: ridesharelive-demo-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: ridesharelive-demo-db
+          property: password
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://ridesharelive-demo.onrender.com,http://localhost:5173,http://127.0.0.1:5173
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: ridesharelive-demo
+    runtime: static
+    rootDir: ridesharelive-frontend-main
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://ridesharelive-demo-api.onrender.com
+
+databases:
+  - name: ridesharelive-demo-db
+    databaseName: ridesharelive
+    user: ridesharelive
+    plan: free
+    region: singapore

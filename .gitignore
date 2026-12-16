@@ -1,0 +1,21 @@
+# Build output and installed dependencies
+**/node_modules/
+**/dist/
+**/target/
+
+# Local environment files and secrets
+.env
+.env.*
+!**/.env.example
+*.local
+
+# IDE and OS files
+.idea/
+.vscode/
+.settings/
+**/.settings/
+.project
+**/.project
+*.iml
+.DS_Store
+Thumbs.db
