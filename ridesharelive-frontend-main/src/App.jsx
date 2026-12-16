@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import img1 from "./assets/1.png";
-import img2 from "./assets/2.png";
-import rapidoLogo from "./assets/rapido.png";
-import rapidoHero from "./assets/rapidobg.png";
+import quickRideLogo from "./assets/quickride-system.svg";
+import quickRideHero from "./assets/quickride-hero.svg";
+import quickRideSafety from "./assets/quickride-safety.svg";
 import Login from "./Login";
 import Signup from "./Signup";
 import RiderDashboard from "./pages/RiderDashboard";
@@ -14,15 +13,17 @@ function App() {
   const [authMode, setAuthMode] = useState("login");
   const [authNotice, setAuthNotice] = useState("");
   const [signupRole, setSignupRole] = useState("RIDER");
+  const [signupRoleLocked, setSignupRoleLocked] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [role, setRole] = useState(
     localStorage.getItem("role")?.toLowerCase() || "guest"
   );
   const [currentPage, setCurrentPage] = useState("home");
 
-  const openAuth = (mode = "login", requestedRole = "RIDER") => {
+  const openAuth = (mode = "login", requestedRole = "RIDER", lockRequestedRole = false) => {
     setAuthMode(mode);
     setSignupRole(requestedRole);
+    setSignupRoleLocked(lockRequestedRole);
     setAuthNotice("");
     setShowAuth(true);
   };
@@ -66,9 +67,9 @@ function App() {
       {/* Header */}
       <header className="site-header text-white">
         <div className="container mx-auto flex items-center justify-between gap-5 px-6 py-3">
-          <a href="#home" className="flex shrink-0 items-center gap-3" aria-label="Rapido home">
-            <span className="brand-logo-frame"><img src={rapidoLogo} alt="Rapido Captain logo" /></span>
-            <span className="font-extrabold text-xl tracking-tight">Rapido <span className="brand-header-caption">Ride with freedom</span></span>
+          <a href="#home" className="flex shrink-0 items-center gap-3" aria-label="QuickRide home">
+            <span className="brand-logo-frame"><img src={quickRideLogo} alt="QuickRide logo" /></span>
+            <span className="font-extrabold text-xl tracking-tight">QuickRide <span className="brand-header-caption">Ride with freedom</span></span>
           </a>
           {role === "guest" && (
             <nav className="hidden items-center gap-7 text-sm font-semibold text-white/85 md:flex" aria-label="Main navigation">
@@ -97,7 +98,7 @@ function App() {
               <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How it works <span>→</span></a>
               <a href="#services" onClick={() => setMobileMenuOpen(false)}>Our rides <span>→</span></a>
               <a href="#safety" onClick={() => setMobileMenuOpen(false)}>Safety <span>→</span></a>
-              <button onClick={() => { setMobileMenuOpen(false); openAuth("signup", "DRIVER"); }}>Drive with Rapido <span>↗</span></button>
+              <button onClick={() => { setMobileMenuOpen(false); openAuth("signup", "DRIVER", true); }}>Register as a new driver <span>↗</span></button>
             </nav>
           )}
         </div>
@@ -126,22 +127,22 @@ function App() {
                 <div className="brand-eyebrow"><span className="brand-eyebrow-dot" /> YOUR CITY. YOUR RIDE.</div>
                 <h2 className="text-4xl font-bold mb-2 text-gray-900">
                   Move your way.<br />
-                  <span className="inline-block border-b-4 border-yellow-400 pb-1">Ride Rapido.</span>
+                  <span className="inline-block border-b-4 border-yellow-400 pb-1">Ride with QuickRide.</span>
                 </h2>
                 <p className="text-xl text-gray-700 mb-8 mt-4">
                   Two wheels, four wheels, and your next adventure. Book a ride with clear fares and live trip updates.
                 </p>
                 <div className="flex w-full flex-wrap gap-3">
-                  <button onClick={() => openAuth("signup", "RIDER")} className="hero-cta text-white">Book a ride <span aria-hidden="true">→</span></button>
-                  <button onClick={() => openAuth("signup", "DRIVER")} className="hero-captain-cta">Drive with Rapido <span aria-hidden="true">↗</span></button>
+                  <button onClick={() => openAuth("signup", "RIDER", true)} className="hero-cta text-white">Book a ride <span aria-hidden="true">→</span></button>
+                  <button onClick={() => openAuth("signup", "DRIVER", true)} className="hero-captain-cta">Register as a new driver <span aria-hidden="true">↗</span></button>
                 </div>
                 <div className="hero-assurance"><span>✓</span> Live ride updates <span className="assurance-divider">·</span> Clear category fares</div>
               </div>
               <div className="hero-image-wrap flex-1 flex justify-center items-center max-w-lg px-6">
                 <div className="hero-image-orbit" />
                 <img
-                  src={img1}
-                  alt="Rapido bike, auto, parcel and car services"
+                  src={quickRideHero}
+                  alt="QuickRide city ride illustration with a Captain and passenger"
                   className="rounded-2xl object-cover w-full h-80"
                 />
                 <div className="hero-image-tag"><span>✦</span> Your ride is a tap away</div>
@@ -163,7 +164,7 @@ function App() {
                   {
                     icon: "🤝",
                     title: "Get Matched",
-                    desc: "We match you with the nearest driver for a quick pickup.",
+                    desc: "We match you with a nearby QuickRide Captain for pickup.",
                   },
                   {
                     icon: "🛵",
@@ -228,8 +229,8 @@ function App() {
                   },
                   {
                     icon: "🛡️",
-                    title: "Verified Drivers",
-                    desc: "All drivers are background-checked and trained.",
+                    title: "Verified Captains",
+                    desc: "QuickRide Captains are reviewed before they can accept trips.",
                   },
                   {
                     icon: "💸",
@@ -275,7 +276,7 @@ function App() {
                   },
                   {
                     name: "Priya K.",
-                    text: "Drivers are always polite and the rides are safe.",
+                    text: "QuickRide Captains are always polite and the rides are safe.",
                     rating: 5,
                   },
                   {
@@ -319,7 +320,7 @@ function App() {
             <section id="safety" className="py-16 w-full bg-white flex flex-col md:flex-row items-center justify-center gap-12">
               <div className="flex-1 flex justify-center items-center max-w-lg px-6 order-1 md:order-none">
                 <img
-                  src={img2}
+                  src={quickRideSafety}
                   alt="Safety for all"
                   className="rounded-2xl object-cover w-full h-80"
                 />
@@ -330,7 +331,7 @@ function App() {
                   <div className="w-16 h-1 bg-yellow-400 mt-2 mb-4"></div>
                 </h1>
                 <p className="text-xl text-gray-700 mb-8">
-                  At Rapido, your safety is our priority. We're dedicated to
+                  At QuickRide, your safety is our priority. We're dedicated to
                   making every ride safe and comfortable.
                 </p>
                 <button onClick={() => openAuth("signup", "RIDER")} className="safety-cta">Ride with peace of mind <span aria-hidden="true">→</span></button>
@@ -383,7 +384,7 @@ function App() {
                     <h3 className="font-bold text-xl mb-2">{s.title}</h3>
                     <p className="mb-2 text-center">{s.desc}</p>
                     <div className="mb-4 text-lg font-extrabold text-emerald-900">{s.rate}</div>
-                    <button type="button" onClick={() => openAuth("signup", "RIDER")} className="service-action">Choose this ride <span aria-hidden="true">→</span></button>
+                    <button type="button" onClick={() => openAuth("signup", "RIDER", true)} className="service-action">Choose this ride <span aria-hidden="true">→</span></button>
                   </div>
                 ))}
               </div>
@@ -391,13 +392,13 @@ function App() {
 
             <section className="brand-bottom-cta w-full px-6 py-16 text-center">
               <div className="bottom-cta-glow" />
-              <img src={rapidoLogo} alt="Rapido Captain" className="bottom-cta-logo" />
+              <img src={quickRideLogo} alt="QuickRide logo" className="bottom-cta-logo" />
               <p className="brand-eyebrow justify-center"><span className="brand-eyebrow-dot" /> RIDE. EARN. REPEAT.</p>
               <h2 className="mb-3 text-3xl font-extrabold text-white md:text-4xl">Your next ride starts here.</h2>
-              <p className="mx-auto mb-7 max-w-xl text-white/70">Book a ride or join the Rapido captain community. Your city is ready.</p>
+              <p className="mx-auto mb-7 max-w-xl text-white/70">Book a ride or join the QuickRide Captain community. Your city is ready.</p>
               <div className="relative z-10 flex flex-wrap justify-center gap-3">
-                <button onClick={() => openAuth("signup", "RIDER")} className="bottom-cta-button">Ride with Rapido <span aria-hidden="true">→</span></button>
-                <button onClick={() => openAuth("signup", "DRIVER")} className="bottom-cta-outline">Become a Captain <span aria-hidden="true">↗</span></button>
+                <button onClick={() => openAuth("signup", "RIDER", true)} className="bottom-cta-button">Ride with QuickRide <span aria-hidden="true">→</span></button>
+                <button onClick={() => openAuth("signup", "DRIVER", true)} className="bottom-cta-outline">Register as a new driver <span aria-hidden="true">↗</span></button>
               </div>
             </section>
           </>
@@ -408,11 +409,11 @@ function App() {
         <div className="auth-backdrop fixed inset-0 z-50 flex items-center justify-center" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowAuth(false); }}>
           <div className="auth-card relative grid w-full max-w-5xl grid-cols-1 overflow-hidden bg-white p-0 md:grid-cols-[0.9fr_1.1fr]" role="dialog" aria-modal="true" aria-labelledby="auth-heading">
             <aside className="auth-brand-panel relative hidden min-h-[630px] flex-col justify-between overflow-hidden p-9 text-white md:flex">
-              <img src={rapidoHero} alt="Rapido captain welcoming a rider" className="auth-brand-photo" />
+              <img src={quickRideSafety} alt="QuickRide Captain sharing a helmet with a rider" className="auth-brand-photo" />
               <div className="auth-brand-shade" />
               <div className="relative z-10 flex items-center gap-3">
-                <span className="brand-logo-frame"><img src={rapidoLogo} alt="Rapido Captain logo" /></span>
-                <span className="text-xl font-extrabold">Rapido</span>
+                <span className="brand-logo-frame"><img src={quickRideLogo} alt="QuickRide logo" /></span>
+                <span className="text-xl font-extrabold">QuickRide</span>
               </div>
               <div className="relative z-10 pb-3">
                 <span className="auth-brand-kicker">YOUR CITY, YOUR WAY</span>
@@ -425,16 +426,21 @@ function App() {
             <section className="auth-form-panel relative p-6 sm:p-9 md:p-11">
               <button aria-label="Close sign in dialog" className="auth-close absolute right-4 top-4" onClick={() => setShowAuth(false)}>×</button>
               <div className="mb-7 flex items-center gap-3 md:hidden">
-                <span className="brand-logo-frame"><img src={rapidoLogo} alt="Rapido Captain logo" /></span>
-                <span className="font-extrabold text-emerald-950">Rapido</span>
+                <span className="brand-logo-frame"><img src={quickRideLogo} alt="QuickRide logo" /></span>
+                <span className="font-extrabold text-emerald-950">QuickRide</span>
               </div>
-              <p className="auth-form-eyebrow">WELCOME TO RAPIDO</p>
+              <p className="auth-form-eyebrow">WELCOME TO QUICKRIDE</p>
               <h2 id="auth-heading" className="mt-2 text-3xl font-extrabold text-slate-950">
-                {authMode === "login" ? "Welcome back" : signupRole === "DRIVER" ? "Join as a Captain" : "Create your account"}
+                {authMode === "login" ? "Welcome back" : signupRole === "DRIVER" ? "Join as a QuickRide Captain" : "Create your account"}
               </h2>
               <p className="mb-6 mt-2 text-sm leading-6 text-slate-600">
-                {authMode === "login" ? "Sign in to continue your journey." : signupRole === "DRIVER" ? "Set up your vehicle category and driver details." : "A smoother ride is just around the corner."}
+                {authMode === "login" ? "Sign in to continue your journey." : signupRole === "DRIVER" ? "Set up your vehicle category and Captain details." : "A smoother ride is just around the corner."}
               </p>
+              {authMode === "signup" && signupRoleLocked && (
+                <div className="mb-5 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">
+                  {signupRole === "DRIVER" ? "QuickRide Captain registration" : "Rider account registration"}
+                </div>
+              )}
               {authNotice && <p role="status" className="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-900">{authNotice}</p>}
               <div className="auth-mode-switch mb-6" role="tablist" aria-label="Account access">
                 <button role="tab" aria-selected={authMode === "login"} className={authMode === "login" ? "auth-mode-active" : ""} onClick={() => { setAuthNotice(""); setAuthMode("login"); }}>Log in</button>
@@ -443,16 +449,16 @@ function App() {
               {authMode === "login" ? (
                 <Login onLogin={handleLogin} />
               ) : (
-                <Signup initialRole={signupRole} onRoleChange={setSignupRole} onSignup={handleSignup} />
+                <Signup initialRole={signupRole} roleLocked={signupRoleLocked} onRoleChange={setSignupRole} onSignup={handleSignup} />
               )}
-              <p className="auth-privacy-note">By continuing, you agree to use your Rapido account responsibly.</p>
+              <p className="auth-privacy-note">By continuing, you agree to use your QuickRide account responsibly.</p>
             </section>
           </div>
         </div>
       )}
       <footer className="brand-footer text-white">
-        <a href="#home" className="flex items-center gap-3" aria-label="Back to Rapido home"><span className="brand-logo-frame"><img src={rapidoLogo} alt="Rapido Captain logo" /></span><span className="font-bold">Rapido</span></a>
-        <span>© 2026 Rapido Ride Demo. Built for riders and Captains.</span>
+        <a href="#home" className="flex items-center gap-3" aria-label="Back to QuickRide home"><span className="brand-logo-frame"><img src={quickRideLogo} alt="QuickRide logo" /></span><span className="font-bold">QuickRide</span></a>
+        <span>© 2026 QuickRide. Built for riders and QuickRide Captains.</span>
         <a href="#home" className="footer-top-link">Back to top ↑</a>
       </footer>
     </div>

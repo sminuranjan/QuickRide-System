@@ -1,5 +1,5 @@
 import { useState } from "react";
-import rapidoBg from "../assets/rapidobg.png";
+import quickRideBg from "../assets/quickride-hero.svg";
 import { apiRequest } from "../api.jsx";
 import GoogleLocationInput from "./GoogleLocationInput.jsx";
 import { geocodeAddress, getRoadRoute } from "./googleMaps.js";
@@ -115,7 +115,7 @@ export default function RideBookingForm({ onBook }) {
         paymentMode,
       };
       await apiRequest("/rides/book", "POST", ride, token);
-      setSuccess(`Ride request sent to ${rideType} drivers.`);
+      setSuccess(`Ride request sent to ${rideType} QuickRide Captains.`);
       setPickup("");
       setPickupPlace(null);
       setDrop("");
@@ -136,10 +136,10 @@ export default function RideBookingForm({ onBook }) {
     : null;
 
   return (
-    <section className="relative flex min-h-[70vh] w-full flex-col items-center justify-center bg-cover bg-center py-10" style={{ backgroundImage: `url(${rapidoBg})` }}>
+    <section className="relative flex min-h-[70vh] w-full flex-col items-center justify-center bg-cover bg-center py-10" style={{ backgroundImage: `url(${quickRideBg})` }}>
       <div className="absolute inset-0 bg-white/50 backdrop-blur-sm" />
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center rounded-2xl bg-white/95 p-6 shadow-xl md:p-8">
-        <h1 className="mb-2 text-center text-4xl font-extrabold text-slate-900">Bharat Moves On Rapido!</h1>
+        <h1 className="mb-2 text-center text-4xl font-extrabold text-slate-900">Bharat Moves On QuickRide!</h1>
         <p className="mb-6 text-center text-slate-600">Choose your pickup and destination to compare ride fares.</p>
 
         <div className="mb-6 w-full rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">

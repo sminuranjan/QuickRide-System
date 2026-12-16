@@ -26,7 +26,7 @@ export default function LicenseReviewDashboard() {
     setNotice("");
     try {
       await apiRequest(`/admin/drivers/${driverId}/license-status`, "POST", { status }, token);
-      setNotice(status === "VERIFIED" ? "Driver marked verified." : "Driver application rejected.");
+      setNotice(status === "VERIFIED" ? "QuickRide Captain marked verified." : "QuickRide Captain application rejected.");
       await refresh();
     } catch (requestError) {
       setError(requestError.message);
@@ -35,12 +35,12 @@ export default function LicenseReviewDashboard() {
 
   return (
     <main className="container mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-2 text-2xl font-bold text-slate-900">Driver license review</h1>
+      <h1 className="mb-2 text-2xl font-bold text-slate-900">QuickRide Captain license review</h1>
       <p className="mb-6 text-slate-600">Check each license using your approved verification process before marking it verified. This screen does not call API Setu.</p>
       {error && <p role="alert" className="mb-4 rounded bg-red-50 p-3 text-red-800">{error}</p>}
       {notice && <p role="status" className="mb-4 rounded bg-green-50 p-3 text-green-800">{notice}</p>}
       {loading ? <p>Loading pending applications…</p> : drivers.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-600">No pending driver applications.</div>
+        <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-600">No pending QuickRide Captain applications.</div>
       ) : (
         <div className="space-y-4">
           {drivers.map((driver) => (

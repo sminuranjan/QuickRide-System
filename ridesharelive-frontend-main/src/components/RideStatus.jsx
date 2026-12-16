@@ -143,7 +143,7 @@ export default function RideStatus({ ride, onComplete }) {
 
       {currentRide.status === "REQUESTED" ? (
         <p className="mt-6 rounded-lg bg-blue-50 p-4 text-sm text-blue-800">
-          Your map will appear after a driver accepts the ride and shares their location.
+          Your map will appear after a QuickRide Captain accepts the ride and shares their location.
         </p>
       ) : ["ACCEPTED", "ARRIVED", "PICKED"].includes(currentRide.status) ? (
         <div className="mt-6">
@@ -151,8 +151,8 @@ export default function RideStatus({ ride, onComplete }) {
           {currentRide.status === "ACCEPTED" && currentRide.driverArrivalReported
             && currentRide.pickupLatitude == null && currentRide.pickupLongitude == null && (
               <div className="my-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
-                <p className="font-semibold text-amber-900">The driver reported reaching your typed pickup.</p>
-                <p className="mt-1 text-sm text-amber-800">Confirm the driver is physically with you to reveal the ride start code.</p>
+                <p className="font-semibold text-amber-900">Your QuickRide Captain reported reaching the typed pickup.</p>
+                <p className="mt-1 text-sm text-amber-800">Confirm the Captain is physically with you to reveal the ride start code.</p>
                 <button
                   type="button"
                   onClick={async () => {
@@ -163,7 +163,7 @@ export default function RideStatus({ ride, onComplete }) {
                     } catch (error) { setArrivalError(error.message); }
                   }}
                   className="mt-3 rounded-lg bg-amber-600 px-4 py-2 font-semibold text-white hover:bg-amber-700"
-                >Confirm driver is here</button>
+                >Confirm Captain is here</button>
               </div>
             )}
           {arrivalError && <p role="alert" className="my-3 text-sm text-red-700">{arrivalError}</p>}
@@ -171,7 +171,7 @@ export default function RideStatus({ ride, onComplete }) {
             <div className="my-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
               <p className="font-semibold text-emerald-900">Your ride start code</p>
               <p className="my-2 font-mono text-4xl font-bold tracking-[0.3em] text-emerald-800" aria-live="polite">{startOtp || "••••••"}</p>
-              <p className="text-sm text-emerald-800">Give this code to your driver only when you are ready to start the ride.</p>
+              <p className="text-sm text-emerald-800">Give this code to your QuickRide Captain only when you are ready to start the ride.</p>
             </div>
           )}
           <LiveDriverMap

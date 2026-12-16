@@ -45,9 +45,9 @@ function distanceBetween(first, second) {
 }
 
 function formatDistance(km, target) {
-  if (km == null) return "Waiting for driver location";
-  if (km < 1) return `Driver is about ${Math.round(km * 1000)} m from ${target} (straight-line)`;
-  return `Driver is about ${km.toFixed(1)} km from ${target} (straight-line)`;
+  if (km == null) return "Waiting for Captain location";
+  if (km < 1) return `Captain is about ${Math.round(km * 1000)} m from ${target} (straight-line)`;
+  return `Captain is about ${km.toFixed(1)} km from ${target} (straight-line)`;
 }
 
 function directionsUrl(origin, destination) {
@@ -91,7 +91,7 @@ export default function LiveDriverMap({ driverLatitude, driverLongitude, driverU
           streetViewControl: false,
           fullscreenControl: true,
         });
-        markers.current.driver = new AdvancedMarkerElement({ map: map.current, title: "Driver location" });
+        markers.current.driver = new AdvancedMarkerElement({ map: map.current, title: "QuickRide Captain location" });
         markers.current.rider = new AdvancedMarkerElement({ map: map.current, title: "Rider location" });
         setMapError("");
         setMapReady(true);
@@ -146,7 +146,7 @@ export default function LiveDriverMap({ driverLatitude, driverLongitude, driverU
           <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-800">{formatDistance(distanceKm, distanceTargetLabel)}</span>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <LocationCard label="Driver" point={driverPoint} updated={updatedLabel} />
+          <LocationCard label="QuickRide Captain" point={driverPoint} updated={updatedLabel} />
           <LocationCard label="Rider" point={riderPoint} updated={riderUpdatedLabel} />
         </div>
         {mapUrl && <a className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700" href={mapUrl} target="_blank" rel="noreferrer">Open both locations in Google Maps</a>}
@@ -163,14 +163,14 @@ export default function LiveDriverMap({ driverLatitude, driverLongitude, driverU
           <p className="text-sm font-medium text-blue-700">{formatDistance(distanceKm, distanceTargetLabel)}</p>
         </div>
         <span className="text-sm text-slate-500">
-          {updatedLabel ? `Updated ${updatedLabel}` : "Waiting for driver location"}
+          {updatedLabel ? `Updated ${updatedLabel}` : "Waiting for Captain location"}
         </span>
       </div>
       {mapError ? (
         <div className="p-5 text-sm text-red-700">{mapError}</div>
       ) : (
         <>
-          <div ref={mapElement} className="h-80 w-full" aria-label="Map showing driver location" />
+          <div ref={mapElement} className="h-80 w-full" aria-label="Map showing QuickRide Captain location" />
           {!driverPoint || !riderPoint ? (
             <p className="px-4 py-3 text-sm text-slate-600">
               The driver location updates automatically after accepting. Rider location sharing is optional; until then, distance is measured to the pickup point.

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 760" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="138" y1="38" x2="790" y2="660" gradientUnits="userSpaceOnUse"><stop stop-color="#E8F4D8"/><stop offset=".53" stop-color="#D8ECE4"/><stop offset="1" stop-color="#C9DFE1"/></linearGradient>
+    <linearGradient id="road" x1="435" y1="495" x2="702" y2="760" gradientUnits="userSpaceOnUse"><stop stop-color="#536E62"/><stop offset="1" stop-color="#263F35"/></linearGradient>
+    <linearGradient id="bike" x1="300" y1="421" x2="637" y2="601" gradientUnits="userSpaceOnUse"><stop stop-color="#D5F06A"/><stop offset="1" stop-color="#83AD30"/></linearGradient>
+    <filter id="shadow" x="140" y="145" width="670" height="560" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="960" height="760" rx="38" fill="url(#sky)"/>
+  <circle cx="723" cy="145" r="73" fill="#FFF4C5"/>
+  <path d="M0 351c125-51 202-49 312-7 119 46 196 38 321-21 101-48 222-44 327-8v445H0V351Z" fill="#C2D9A5"/>
+  <path d="M0 414c129-70 230-57 365-4 110 43 191 34 292-13 107-51 199-46 303-1v364H0V414Z" fill="#9BB99A"/>
+  <g opacity=".65" fill="#F8FBF0"><path d="M76 240h91v169H76zM179 286h62v128h-62zM789 238h82v170h-82zM700 286h62v128h-62z"/><path d="M94 268h16v20H94zm33 0h16v20h-16zm-33 39h16v20H94zm33 0h16v20h-16zm-33 39h16v20H94zm33 0h16v20h-16zm654-80h15v20h-15zm31 0h15v20h-15zm-31 38h15v20h-15zm31 0h15v20h-15zm-31 38h15v20h-15zm31 0h15v20h-15z"/></g>
+  <path d="M0 620c185-80 297-78 437-15 112 50 221 54 349 17 62-18 121-37 174-60v198H0V620Z" fill="url(#road)"/>
+  <path d="M0 649c182-66 300-61 431-4 117 51 230 57 365 19 61-17 113-34 164-55" stroke="#DDE8D2" stroke-width="6" stroke-dasharray="20 28" opacity=".78"/>
+  <ellipse cx="478" cy="599" rx="285" ry="56" fill="#183B2F" opacity=".22" filter="url(#shadow)"/>
+  <!-- scooter and riders, original QuickRide illustration -->
+  <g stroke="#223E33" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="323" cy="566" r="57" fill="#F8FAF3" stroke-width="15"/><circle cx="323" cy="566" r="17" fill="#91AF48" stroke-width="9"/>
+    <circle cx="622" cy="566" r="57" fill="#F8FAF3" stroke-width="15"/><circle cx="622" cy="566" r="17" fill="#91AF48" stroke-width="9"/>
+    <path d="M319 548c28-53 53-76 96-83l113-3c39 1 67 29 87 68l22 39H502l-57-48-73 7-53 44-20-24Z" fill="url(#bike)" stroke-width="12"/>
+    <path d="m545 480 36-47 63 8 27 36m-127-1 53 2m-179-3-29-35-47-4-25 29 52 19" stroke-width="13"/>
+    <path d="m403 461 50-99 83 5 61 92" fill="#F1C7A0" stroke-width="12"/>
+    <path d="m437 381 7-69c3-39 35-68 74-68 40 0 72 31 72 71l-4 77c-21 26-53 40-91 29-24-7-43-21-58-40Z" fill="#F3CBAA" stroke-width="10"/>
+    <path d="M426 327c0-60 36-104 91-104 50 0 88 33 93 87l-25 4-16-33-80 22-38 40-25-16Z" fill="#D7F06B" stroke-width="12"/>
+    <path d="m496 336 16 4m47-7 16-2m-47 36c11 6 22 6 33 0" stroke-width="7"/>
+    <path d="m426 469-65 48 31 39 80-49m151-26 41 58-39 22-60-41m-154-83 62 19 26-33m83 15 37 36" fill="#193E33" stroke-width="13"/>
+    <path d="M483 456c38 0 69 24 79 57H417l27-45c10-8 23-12 39-12Z" fill="#24473A" stroke-width="10"/>
+    <path d="M437 300c29-29 61-42 99-39" stroke="#F8FBF0" stroke-width="8" opacity=".9"/>
+  </g>
+  <g transform="translate(686 492)"><rect width="200" height="76" rx="22" fill="#fff"/><circle cx="38" cy="38" r="17" fill="#D8F06B"/><path d="m34 38 5 5 11-13" stroke="#285039" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="67" y="34" fill="#183F32" font-family="Arial,sans-serif" font-size="16" font-weight="700">QuickRide</text><text x="67" y="54" fill="#708176" font-family="Arial,sans-serif" font-size="12">Your city, your way</text></g>
+</svg>

@@ -1,4 +1,4 @@
-# Rapido ride demo
+# QuickRide demo
 
 ## Google Maps setup
 
@@ -21,4 +21,4 @@ Drivers register for one category: Bike, Car, Premium, Car XL, or Parcel Bike. N
 | Car XL | ₹15/km |
 | Parcel Bike | ₹10.50/km |
 
-Driver dashboards poll for matching ride requests while open. Drivers can enable browser notifications; those notifications require the dashboard to remain open.
+Driver dashboards poll for matching ride requests while open. QuickRide Captains can enable browser notifications; those notifications require the dashboard to remain open.

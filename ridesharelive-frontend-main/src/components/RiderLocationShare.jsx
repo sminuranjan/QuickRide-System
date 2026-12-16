@@ -25,7 +25,7 @@ export default function RiderLocationShare({ rideId, status, token }) {
             latitude: coords.latitude,
             longitude: coords.longitude,
           }, token);
-          setMessage("Sharing your live location with the assigned driver.");
+          setMessage("Sharing your live location with your QuickRide Captain.");
         } catch (error) {
           setMessage(`Location update failed: ${error.message}`);
           setSharing(false);
@@ -63,7 +63,7 @@ export default function RiderLocationShare({ rideId, status, token }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-semibold text-slate-800">Share your location (optional)</p>
-          <p className="text-sm text-slate-600">Share it so your driver can see your position and approximate distance.</p>
+          <p className="text-sm text-slate-600">Share it so your QuickRide Captain can see your position and approximate distance.</p>
         </div>
         <button
           type="button"

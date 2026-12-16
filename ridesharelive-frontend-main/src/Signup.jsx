@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { apiRequest } from "./api.jsx";
 
-export default function Signup({ onSignup, initialRole = "RIDER", onRoleChange }) {
+export default function Signup({ onSignup, initialRole = "RIDER", roleLocked = false, onRoleChange }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,7 +30,7 @@ export default function Signup({ onSignup, initialRole = "RIDER", onRoleChange }
       setSuccess(data.message || "Signup successful.");
       onSignup && onSignup(data);
     } catch (err) {
-      setError("Signup failed" + err.message);
+      setError("Sign-up failed: " + err.message);
     }
   };
 
@@ -48,7 +48,7 @@ export default function Signup({ onSignup, initialRole = "RIDER", onRoleChange }
       setSuccess(data.message);
       onSignup?.(data);
     } catch (err) {
-      setError(`Could not update driver details: ${err.message}`);
+      setError(`Could not update QuickRide Captain details: ${err.message}`);
     }
   };
 
@@ -85,7 +85,7 @@ export default function Signup({ onSignup, initialRole = "RIDER", onRoleChange }
           {showPassword ? "Hide" : "Show"}
         </button>
       </div>
-      <select
+      {!roleLocked && <select
         className="w-full border rounded px-3 py-2 bg-white text-gray-900"
         value={role}
         onChange={(e) => {
@@ -95,8 +95,8 @@ export default function Signup({ onSignup, initialRole = "RIDER", onRoleChange }
         }}
       >
         <option value="RIDER">Rider</option>
-        <option value="DRIVER">Driver</option>
-      </select>
+        <option value="DRIVER">QuickRide Captain</option>
+      </select>}
       {role === "DRIVER" && (
         <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
           <label className="block text-sm font-semibold text-gray-800" htmlFor="vehicle-category">Vehicle category</label>
@@ -124,7 +124,7 @@ export default function Signup({ onSignup, initialRole = "RIDER", onRoleChange }
               required
               className="mt-1"
             />
-            <span>I consent to encrypted storage of my license number for verification. Driver sign-in stays disabled until review is complete.</span>
+            <span>I consent to encrypted storage of my license number for verification. QuickRide Captain sign-in stays disabled until review is complete.</span>
           </label>
           <p className="text-xs text-amber-900">This demo uses pending manual review until the API Setu verification contract is configured.</p>
         </div>
@@ -139,7 +139,7 @@ export default function Signup({ onSignup, initialRole = "RIDER", onRoleChange }
       </button>
       {role === "DRIVER" && (
         <button type="button" onClick={handleExistingDriver} className="w-full rounded border border-amber-500 py-2 font-semibold text-amber-900 hover:bg-amber-50">
-          Update an existing driver account
+          Update an existing QuickRide Captain account
         </button>
       )}
       {success && onSignup && (

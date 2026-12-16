@@ -114,7 +114,7 @@ export default function DriverDashboard() {
       {/* Welcome Banner */}
       <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-xl shadow p-6 mb-8 flex flex-col md:flex-row items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold mb-2">Welcome, Driver!</h1>
+          <h1 className="text-2xl font-bold mb-2">Welcome, QuickRide Captain!</h1>
           <p className="text-lg">
             Thank you for keeping the city moving. Have a great day on the road!
           </p>
@@ -298,7 +298,7 @@ export default function DriverDashboard() {
           {/* Tips/Recognition Section */}
           <section className="mt-12">
             <h2 className="text-xl font-bold mb-4 text-gray-800">
-              Driver Tips & Recognition
+              QuickRide Captain Tips & Recognition
             </h2>
             <div className="flex flex-wrap gap-4">
               {[
@@ -316,7 +316,7 @@ export default function DriverDashboard() {
                 },
                 {
                   icon: "🏆",
-                  text: "Top 10% drivers this week! Keep up the great work.",
+                  text: "Top 10% of QuickRide Captains this week! Keep it up.",
                 },
               ].map((tip, idx) => (
                 <div

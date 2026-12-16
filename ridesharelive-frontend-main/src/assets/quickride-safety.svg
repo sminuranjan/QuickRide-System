@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 680" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="78" y1="52" x2="817" y2="646" gradientUnits="userSpaceOnUse"><stop stop-color="#F3F7E8"/><stop offset="1" stop-color="#D7E9E0"/></linearGradient>
+    <linearGradient id="vest" x1="421" y1="300" x2="594" y2="506" gradientUnits="userSpaceOnUse"><stop stop-color="#D8F06A"/><stop offset="1" stop-color="#A8CC43"/></linearGradient>
+  </defs>
+  <rect width="920" height="680" rx="36" fill="url(#bg)"/>
+  <circle cx="135" cy="127" r="45" fill="#fff" opacity=".65"/><circle cx="790" cy="150" r="66" fill="#fff" opacity=".5"/>
+  <path d="M0 473c135-58 274-44 405 3 137 48 287 50 515-29v233H0V473Z" fill="#BED4A4"/>
+  <path d="M0 554c173-54 279-31 414 12 167 54 336 37 506-16v130H0V554Z" fill="#A1BD91"/>
+  <!-- captain -->
+  <g stroke="#244438" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M294 507c2-86 28-144 86-176 29-16 66-20 101-6 59 24 85 77 90 182H294Z" fill="#193F33" stroke-width="12"/>
+    <path d="m377 340 55 76 58-76 27 29-38 104h-92l-39-103 29-30Z" fill="url(#vest)" stroke-width="11"/>
+    <path d="M402 284c3-52 33-85 75-85 45 0 72 35 71 83-1 52-28 93-72 93-46 0-77-41-74-91Z" fill="#E5B996" stroke-width="10"/>
+    <path d="M385 257c1-67 39-112 98-112 55 0 94 39 95 97l-17 12-14-39-95 3-43 50-24-11Z" fill="#D6EF69" stroke-width="12"/>
+    <path d="m426 275 15 2m55 0 15-2m-49 32c9 5 18 5 27 0" stroke-width="6"/>
+    <path d="m351 365-91 83 35 40 102-79m174-50 84 84-35 41-101-74" fill="#193F33" stroke-width="14"/>
+    <path d="M225 494c6-26 26-39 50-38 23 1 40 18 41 43l-32 19-59-6v-18Z" fill="#E5B996" stroke-width="9"/>
+  </g>
+  <!-- rider and handoff helmet -->
+  <g stroke="#294438" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M629 508c5-76 27-123 69-143 27-13 64-10 87 7 31 23 44 68 45 136H629Z" fill="#FBFCF8" stroke-width="11"/>
+    <path d="M690 344c0-43 27-72 64-72 40 0 65 29 65 72v48c-18 23-40 35-65 35-28 0-49-12-64-36v-47Z" fill="#EFCBAD" stroke-width="9"/>
+    <path d="M682 324c4-50 34-82 76-82 41 0 69 28 75 73l-19 10-18-29-73 8-25 33-16-13Z" fill="#6B473D" stroke-width="10"/>
+    <path d="m639 429-45 62 56 17 47-44m102-5 51 38-22 24-75-18" fill="#EFCBAD" stroke-width="11"/>
+    <path d="M424 286c-1-39 28-68 69-68 42 0 72 28 72 68v29c-19 14-42 21-70 21-29 0-51-7-71-21v-29Z" fill="#D6EF69" stroke-width="9"/>
+    <path d="M443 301c31 15 68 19 106 5" stroke="#426A3B" stroke-width="7"/>
+  </g>
+  <g transform="translate(44 46)"><rect width="193" height="70" rx="20" fill="#fff"/><circle cx="37" cy="35" r="16" fill="#D8F06B"/><path d="m31 35 5 5 10-12" stroke="#285039" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="64" y="31" fill="#183F32" font-family="Arial,sans-serif" font-size="15" font-weight="700">QuickRide</text><text x="64" y="50" fill="#708176" font-family="Arial,sans-serif" font-size="11">Safe journeys together</text></g>
+</svg>

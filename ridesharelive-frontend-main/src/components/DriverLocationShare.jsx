@@ -32,7 +32,7 @@ export default function DriverLocationShare({ rideId, status, token }) {
             },
             token
           );
-          setMessage("Sharing live location with this rider.");
+          setMessage("Sharing live location with your rider.");
         } catch (error) {
           setMessage(`Location update failed: ${error.message}`);
           setSharing(false);

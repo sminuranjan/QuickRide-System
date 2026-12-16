@@ -86,7 +86,7 @@ export default function RiderDashboard() {
               {[
                 {
                   icon: "🪪",
-                  text: "Verify your driver and vehicle before starting the ride.",
+                  text: "Verify your QuickRide Captain and vehicle before starting the ride.",
                 },
                 {
                   icon: "💳",
@@ -98,7 +98,7 @@ export default function RiderDashboard() {
                 },
                 {
                   icon: "⭐",
-                  text: "Rate your driver to help us improve our service.",
+                  text: "Rate your QuickRide Captain to help us improve our service.",
                 },
               ].map((tip, idx) => (
                 <div
