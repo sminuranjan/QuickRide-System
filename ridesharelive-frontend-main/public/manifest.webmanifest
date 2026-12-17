@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "QuickRide - Rides and Deliveries",
+  "short_name": "QuickRide",
+  "description": "Book QuickRide rides and follow active trips.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#174437",
+  "icons": [
+    { "src": "/quickride-favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

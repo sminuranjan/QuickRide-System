@@ -30,13 +30,41 @@ public class RideService {
     @Value("${app.ride.otp-secret}")
     private String rideOtpSecret;
 
+    @Value("${app.coupon.code:}") private String couponCode;
+    @Value("${app.coupon.percent:0}") private double couponPercent;
+    @Value("${app.coupon.flat:0}") private double couponFlat;
+    @Value("${app.coupon.max-discount:0}") private double couponMaxDiscount;
+
+    public double couponDiscount(String submittedCode, double fare) {
+        if (couponCode.isBlank() || submittedCode == null || !couponCode.equalsIgnoreCase(submittedCode.trim())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This coupon code is not valid");
+        }
+        double discount = couponFlat > 0 ? couponFlat : fare * couponPercent / 100.0;
+        if (couponMaxDiscount > 0) discount = Math.min(discount, couponMaxDiscount);
+        return Math.round(Math.min(discount, fare) * 100.0) / 100.0;
+    }
+
     public Ride bookRide(Ride ride) {
-        ride.setFare(calculateFare(ride.getRideCategory(), ride.getDistanceKm()));
+        double fare = calculateFare(ride.getRideCategory(), ride.getDistanceKm());
+        if (ride.getCouponCode() != null && !ride.getCouponCode().isBlank()) {
+            fare -= couponDiscount(ride.getCouponCode(), fare);
+        }
+        ride.setFare(Math.round(fare * 100.0) / 100.0);
         if (ride.getPickupLatitude() != null || ride.getPickupLongitude() != null) {
             validateCoordinates(ride.getPickupLatitude(), ride.getPickupLongitude());
         }
         return rideRepository.save(ride);
     }
+
+    public Ride getOwnedRide(Long rideId, User rider) {
+        Ride ride = rideRepository.findById(rideId).orElseThrow();
+        if (!"RIDER".equalsIgnoreCase(rider.getRole()) || !rider.getId().equals(ride.getRiderId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the rider who booked this ride can pay for it");
+        }
+        return ride;
+    }
+
+    public Ride saveRide(Ride ride) { return rideRepository.save(ride); }
 
     public Map<String, Double> getFareQuotes(Double distanceKm) {
         validateDistance(distanceKm);

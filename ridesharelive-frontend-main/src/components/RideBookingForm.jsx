@@ -11,7 +11,7 @@ const VEHICLES = [
   { name: "Car XL", icon: "🚙" },
   { name: "Parcel Bike", icon: "📦" },
 ];
-const PAYMENT_MODES = ["CASH", "Card", "Wallet"];
+const PAYMENT_MODES = ["CASH", "UPI", "CARD"];
 
 export default function RideBookingForm({ onBook }) {
   const [pickup, setPickup] = useState("");
@@ -26,6 +26,20 @@ export default function RideBookingForm({ onBook }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [coupon, setCoupon] = useState(null);
+
+  const verifyCoupon = async () => {
+    setError(""); setCoupon(null);
+    if (!trip || !rideType || !couponCode.trim()) { setError("Choose a vehicle and enter a coupon code first."); return; }
+    setBusy(true);
+    try {
+      const token = localStorage.getItem("token");
+      const result = await apiRequest("/rides/coupon/verify", "POST", { code: couponCode, distanceKm: trip.distanceKm, rideCategory: rideType }, token);
+      setCoupon({ code: couponCode.trim(), rideType, ...result });
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  };
 
   const changePickup = (value) => {
     setPickup(value);
@@ -33,6 +47,7 @@ export default function RideBookingForm({ onBook }) {
     setTrip(null);
     setFareQuotes({});
     setRideType("");
+    setCoupon(null);
   };
   const changeDrop = (value) => {
     setDrop(value);
@@ -40,6 +55,7 @@ export default function RideBookingForm({ onBook }) {
     setTrip(null);
     setFareQuotes({});
     setRideType("");
+    setCoupon(null);
   };
 
   const useCurrentPickup = () => {
@@ -110,20 +126,50 @@ export default function RideBookingForm({ onBook }) {
       return;
     }
     setBusy(true);
+    let createdRide = null;
     try {
       const ride = {
         pickupLocation: pickupPlace.label,
         pickupLatitude: pickupPlace.point.lat,
         pickupLongitude: pickupPlace.point.lng,
         dropLocation: dropPlace.label,
-        fare: selectedFare,
+        fare: coupon?.rideType === rideType && coupon?.code === couponCode.trim() ? coupon.fare : selectedFare,
         distanceKm: trip.distanceKm,
         rideCategory: rideType,
         status: "REQUESTED",
         paymentMode,
+        couponCode: coupon?.rideType === rideType && coupon?.code === couponCode.trim() ? coupon.code : null,
       };
-      await apiRequest("/rides/book", "POST", ride, token);
-      setSuccess(`Ride request sent to ${rideType} QuickRide Captains.`);
+      const booked = await apiRequest("/rides/book", "POST", ride, token);
+      createdRide = booked;
+      if (paymentMode !== "CASH") {
+        const order = await apiRequest(`/payments/ride/${booked.id}/order`, "POST", {}, token);
+        if (!window.Razorpay) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "https://checkout.razorpay.com/v1/checkout.js";
+            script.onload = resolve; script.onerror = () => reject(new Error("Could not load secure payment checkout."));
+            document.body.appendChild(script);
+          });
+        }
+        await new Promise((resolve, reject) => {
+          const checkout = new window.Razorpay({
+            key: order.keyId, amount: order.amount, currency: order.currency,
+            name: order.name, description: order.description, order_id: order.orderId,
+            prefill: {}, theme: { color: "#2563eb" },
+            handler: async (response) => {
+              try {
+                await apiRequest(`/payments/ride/${booked.id}/verify`, "POST", response, token);
+                resolve();
+              } catch (verifyError) { reject(verifyError); }
+            },
+            modal: { ondismiss: () => reject(new Error("Payment was not completed. Your ride is not sent to drivers.")) },
+          });
+          checkout.on("payment.failed", (event) => reject(new Error(event.error?.description || "Payment failed. Your ride is not sent to drivers.")));
+          checkout.open();
+        });
+      }
+      setSuccess(paymentMode === "CASH" ? `Ride request sent to ${rideType} QuickRide Captains.` : `Payment confirmed. Your ride request was sent to ${rideType} QuickRide Captains.`);
       setPickup("");
       setPickupPlace(null);
       setDrop("");
@@ -132,9 +178,11 @@ export default function RideBookingForm({ onBook }) {
       setFareQuotes({});
       setRideType("");
       setPaymentMode("CASH");
+      setCouponCode(""); setCoupon(null);
       onBook?.();
     } catch (err) {
       setError(err.message);
+      if (createdRide && paymentMode !== "CASH") onBook?.();
     } finally {
       setBusy(false);
     }
@@ -146,12 +194,8 @@ export default function RideBookingForm({ onBook }) {
     <section className="relative flex min-h-[70vh] w-full flex-col items-center justify-center bg-cover bg-center py-10" style={{ backgroundImage: `url(${quickRideBg})` }}>
       <div className="absolute inset-0 bg-white/50 backdrop-blur-sm" />
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center rounded-2xl bg-white/95 p-6 shadow-xl md:p-8">
-        <h1 className="mb-2 text-center text-4xl font-extrabold text-slate-900">Bharat Moves On QuickRide!</h1>
-        <p className="mb-6 text-center text-slate-600">Choose your pickup and destination to compare ride fares.</p>
-
-        <div className="mb-6 w-full rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
-          Choose a Google Maps suggestion or type a location for address lookup. We calculate the driving distance for the fare. You can also use your current location as pickup.
-        </div>
+        <h1 className="mb-2 text-center text-4xl font-extrabold text-slate-900">Book your ride</h1>
+        <p className="mb-6 text-center text-slate-600">Add your pickup and destination to see available fares.</p>
 
         <div className="w-full space-y-5">
           <div>
@@ -161,6 +205,7 @@ export default function RideBookingForm({ onBook }) {
             </button>
           </div>
           <GoogleLocationInput label="Drop location" value={drop} onChange={changeDrop} onSelect={(place) => { setDropPlace(place); setTrip(null); setRideType(""); }} selectedPlace={dropPlace} placeholder="Search destination" />
+          {!import.meta.env.VITE_GOOGLE_MAPS_API_KEY && <p className="text-xs text-slate-500">Address search and road distance use OpenStreetMap data. © OpenStreetMap contributors.</p>}
 
           <button type="button" onClick={confirmRoute} disabled={busy || !pickup.trim() || !drop.trim()} className="w-full rounded-xl bg-blue-700 px-5 py-3 font-bold text-white shadow hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">
             {busy && !trip ? "Calculating road distance…" : "Confirm locations"}
@@ -180,9 +225,9 @@ export default function RideBookingForm({ onBook }) {
                     const price = fareQuotes[vehicle.name];
                     const selected = rideType === vehicle.name;
                     return (
-                      <button key={vehicle.name} type="button" onClick={() => setRideType(vehicle.name)} aria-pressed={selected} className={`flex items-center justify-between rounded-xl border p-4 text-left transition ${selected ? "border-blue-600 bg-blue-50 ring-2 ring-blue-200" : "border-slate-200 hover:border-blue-300 hover:bg-slate-50"}`}>
+                      <button key={vehicle.name} type="button" onClick={() => { setRideType(vehicle.name); setCoupon(null); }} aria-pressed={selected} className={`flex items-center justify-between rounded-xl border p-4 text-left transition ${selected ? "border-blue-600 bg-blue-50 ring-2 ring-blue-200" : "border-slate-200 hover:border-blue-300 hover:bg-slate-50"}`}>
                         <span className="flex items-center gap-3"><span className="text-2xl" aria-hidden="true">{vehicle.icon}</span><span><span className="block font-bold text-slate-900">{vehicle.name}</span><span className="text-xs text-slate-500">Distance-based fare</span></span></span>
-                        <span className="font-extrabold text-slate-900">{price == null ? "—" : `₹${Number(price).toFixed(2)}`}</span>
+                        <span className="font-extrabold text-slate-900">{price == null ? "—" : `₹${Number(coupon?.code === couponCode.trim() && coupon?.rideType === vehicle.name ? coupon.fare : price).toFixed(2)}`}</span>
                       </button>
                     );
                   })}
@@ -194,14 +239,23 @@ export default function RideBookingForm({ onBook }) {
                 <div className="grid grid-cols-3 gap-2">
                   {PAYMENT_MODES.map((mode) => (
                     <button key={mode} type="button" onClick={() => setPaymentMode(mode)} aria-pressed={paymentMode === mode} className={`rounded-lg border px-3 py-3 font-semibold ${paymentMode === mode ? "border-blue-600 bg-blue-50 text-blue-800 ring-2 ring-blue-100" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
-                      {mode === "CASH" ? "💵 " : mode === "Card" ? "💳 " : "👛 "}{mode}
+                      {mode === "CASH" ? "💵 Cash" : mode === "UPI" ? "📱 UPI" : "💳 Card"}
                     </button>
                   ))}
                 </div>
               </fieldset>
 
+              <div className="rounded-xl border border-slate-200 p-4">
+                <label htmlFor="coupon-code" className="mb-2 block font-semibold text-slate-800">Coupon code</label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input id="coupon-code" value={couponCode} onChange={(event) => { setCouponCode(event.target.value); setCoupon(null); }} placeholder="Enter coupon code" className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2" />
+                  <button type="button" onClick={verifyCoupon} disabled={busy || !couponCode.trim()} className="rounded-lg border border-blue-300 px-4 py-2 font-semibold text-blue-800 disabled:opacity-50">Verify coupon</button>
+                </div>
+                {coupon && <p role="status" className="mt-2 text-sm text-emerald-700">Coupon applied · ₹{coupon.discount.toFixed(2)} off</p>}
+              </div>
+
               <button type="button" onClick={bookRide} disabled={busy || !rideType || selectedFare == null} className="w-full rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white shadow hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
-                {busy ? "Sending request…" : selectedFare == null ? "Select a vehicle to continue" : `Confirm & request ${rideType} · ₹${Number(selectedFare).toFixed(2)}`}
+                {busy ? "Processing securely…" : selectedFare == null ? "Select a vehicle to continue" : `${paymentMode === "CASH" ? "Confirm & request" : "Continue to secure payment"} ${rideType} · ₹${Number(coupon?.code === couponCode.trim() && coupon?.rideType === rideType ? coupon.fare : selectedFare).toFixed(2)}`}
               </button>
             </div>
           )}

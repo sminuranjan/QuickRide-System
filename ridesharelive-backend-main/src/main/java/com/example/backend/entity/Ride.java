@@ -51,12 +51,15 @@ public class Ride {
     private Integer startOtpAttempts;
 
     private String paymentMode;
+    private String paymentStatus;
+    private String razorpayOrderId;
+    private String couponCode;
 
     @Enumerated(EnumType.STRING)
     private Status status;
 
     public enum Status {
-        REQUESTED, ACCEPTED, ARRIVED, PICKED, COMPLETED
+        PAYMENT_PENDING, REQUESTED, ACCEPTED, ARRIVED, PICKED, COMPLETED, CANCELLED
     }
 
 } 

@@ -37,6 +37,20 @@ services:
         generateValue: true
       - key: LICENSE_ENCRYPTION_SECRET
         generateValue: true
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: COUPON_CODE
+        sync: false
+      - key: COUPON_PERCENT
+        value: "0"
+      - key: COUPON_FLAT
+        value: "0"
+      - key: COUPON_MAX_DISCOUNT
+        value: "0"
 
   - type: web
     name: ridesharelive-demo

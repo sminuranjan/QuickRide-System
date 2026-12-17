@@ -64,9 +64,9 @@ export default function GoogleLocationInput({ label, value, onChange, onSelect, 
           ))}
         </ul>
       )}
-      {selectedPlace && <p className="mt-1 text-xs text-emerald-700">Google Maps location selected</p>}
+      {selectedPlace && <p className="mt-1 text-xs text-emerald-700">Location selected</p>}
       {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
-      {!hasGoogleMapsKey() && <p className="mt-1 text-xs text-amber-800">Add VITE_GOOGLE_MAPS_API_KEY to enable place suggestions and road distance.</p>}
+      {!hasGoogleMapsKey() && <p className="mt-1 text-xs text-slate-500">Enter the address, then confirm both locations to search.</p>}
     </div>
   );
 }

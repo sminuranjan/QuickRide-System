@@ -7,6 +7,7 @@ import Signup from "./Signup";
 import RiderDashboard from "./pages/RiderDashboard";
 import DriverDashboard from "./pages/DriverDashboard";
 import LicenseReviewDashboard from "./pages/LicenseReviewDashboard";
+import InstallApp from "./components/InstallApp.jsx";
 
 function App() {
   const [showAuth, setShowAuth] = useState(false);
@@ -455,6 +456,7 @@ function App() {
         <a href="#home" className="flex items-center gap-3" aria-label="Back to QuickRide home"><span className="brand-logo-frame"><img src={quickRideLogo} alt="QuickRide logo" /></span><span className="font-bold">QuickRide</span></a>
         <span>© 2026 QuickRide. Built for riders and QuickRide Captains.</span>
         <a href="#home" className="footer-top-link">Back to top ↑</a>
+        <InstallApp />
       </footer>
     </div>
   );

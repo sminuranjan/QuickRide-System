@@ -38,10 +38,23 @@ public class RideController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Only riders can book a ride");
         }
         ride.setRiderId(rider.getId());
-        ride.setStatus(Ride.Status.REQUESTED);
+        boolean online = "UPI".equalsIgnoreCase(ride.getPaymentMode()) || "CARD".equalsIgnoreCase(ride.getPaymentMode());
+        ride.setStatus(online ? Ride.Status.PAYMENT_PENDING : Ride.Status.REQUESTED);
+        ride.setPaymentStatus(online ? "PENDING" : "CASH_DUE");
         Ride savedRide = rideService.bookRide(ride);
 
         return ResponseEntity.ok(savedRide);
+    }
+
+    @PostMapping("/coupon/verify")
+    public ResponseEntity<?> verifyCoupon(@RequestBody CouponRequest request, @AuthenticationPrincipal UserDetails userDetails) {
+        User rider = userService.findByEmail(userDetails.getUsername()).orElseThrow();
+        if (!"RIDER".equalsIgnoreCase(rider.getRole())) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Only riders can verify coupons");
+        Map<String, Double> quotes = rideService.getFareQuotes(request.getDistanceKm());
+        Double fare = quotes.get(request.getRideCategory());
+        if (fare == null) return ResponseEntity.badRequest().body("Choose a valid ride category");
+        double discount = rideService.couponDiscount(request.getCode(), fare);
+        return ResponseEntity.ok(Map.of("discount", discount, "fare", Math.round((fare - discount) * 100.0) / 100.0));
     }
 
     @PostMapping("/quotes")
@@ -164,6 +177,13 @@ public class RideController {
     @Data
     public static class FareQuoteRequest {
         private Double distanceKm;
+    }
+
+    @Data
+    public static class CouponRequest {
+        private String code;
+        private Double distanceKm;
+        private String rideCategory;
     }
 }
 
