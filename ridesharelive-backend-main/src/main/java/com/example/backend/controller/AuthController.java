@@ -46,15 +46,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.LOCKED)
                     .body("This driver account is already signed in and completing a ride. Try again after the ride ends.");
         }
-        boolean reviewer = isLicenseReviewer(user.getEmail());
-        if (!reviewer && "DRIVER".equalsIgnoreCase(user.getRole())
-                && !"VERIFIED".equals(user.getLicenseVerificationStatus())) {
-            String message = "REJECTED".equals(user.getLicenseVerificationStatus())
-                    ? "Driver license verification was rejected. Contact support."
-                    : "Driver account pending license verification.";
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(message);
-        }
-        String effectiveRole = reviewer ? "ADMIN" : user.getRole();
+        String effectiveRole = user.getRole();
         Map<String, Object> claims = new HashMap<>();
         claims.put("role", effectiveRole);
         String token = jwtUtil.generateToken(request.getEmail(), claims);
@@ -70,9 +62,6 @@ public class AuthController {
 
     @PostMapping("/signup")
     public ResponseEntity<?> register(@RequestBody SignupRequest request) {
-        if ("DRIVER".equalsIgnoreCase(request.getRole()) && !request.isLicenseConsent()) {
-            return ResponseEntity.badRequest().body("Consent is required to store the license number for review.");
-        }
         User user = User.builder()
                 .name(request.getName())
                 .email(request.getEmail())
@@ -84,7 +73,7 @@ public class AuthController {
         User saved = userService.registerUser(user);
         Map<String, Object> response = new HashMap<>();
         response.put("message", "DRIVER".equals(saved.getRole())
-                ? "Driver signup received. Sign-in will be enabled after license review."
+                ? "Driver account created. You can now sign in."
                 : "User registered successfully.");
         response.put("licenseVerificationStatus", saved.getLicenseVerificationStatus());
         return ResponseEntity.ok(response);
@@ -97,13 +86,6 @@ public class AuthController {
         return ResponseEntity.ok(Map.of(
                 "message", "Driver details received. Sign-in will be enabled after license review.",
                 "licenseVerificationStatus", updated.getLicenseVerificationStatus()));
-    }
-
-    private boolean isLicenseReviewer(String email) {
-        if (licenseReviewers == null || licenseReviewers.isBlank()) return false;
-        return java.util.Arrays.stream(licenseReviewers.split(","))
-                .map(String::trim)
-                .anyMatch(allowed -> allowed.equalsIgnoreCase(email));
     }
 
     @Data

@@ -126,7 +126,6 @@ export default function RideBookingForm({ onBook }) {
       return;
     }
     setBusy(true);
-    let createdRide = null;
     try {
       const ride = {
         pickupLocation: pickupPlace.label,
@@ -140,36 +139,8 @@ export default function RideBookingForm({ onBook }) {
         paymentMode,
         couponCode: coupon?.rideType === rideType && coupon?.code === couponCode.trim() ? coupon.code : null,
       };
-      const booked = await apiRequest("/rides/book", "POST", ride, token);
-      createdRide = booked;
-      if (paymentMode !== "CASH") {
-        const order = await apiRequest(`/payments/ride/${booked.id}/order`, "POST", {}, token);
-        if (!window.Razorpay) {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            script.src = "https://checkout.razorpay.com/v1/checkout.js";
-            script.onload = resolve; script.onerror = () => reject(new Error("Could not load secure payment checkout."));
-            document.body.appendChild(script);
-          });
-        }
-        await new Promise((resolve, reject) => {
-          const checkout = new window.Razorpay({
-            key: order.keyId, amount: order.amount, currency: order.currency,
-            name: order.name, description: order.description, order_id: order.orderId,
-            prefill: {}, theme: { color: "#2563eb" },
-            handler: async (response) => {
-              try {
-                await apiRequest(`/payments/ride/${booked.id}/verify`, "POST", response, token);
-                resolve();
-              } catch (verifyError) { reject(verifyError); }
-            },
-            modal: { ondismiss: () => reject(new Error("Payment was not completed. Your ride is not sent to drivers.")) },
-          });
-          checkout.on("payment.failed", (event) => reject(new Error(event.error?.description || "Payment failed. Your ride is not sent to drivers.")));
-          checkout.open();
-        });
-      }
-      setSuccess(paymentMode === "CASH" ? `Ride request sent to ${rideType} QuickRide Captains.` : `Payment confirmed. Your ride request was sent to ${rideType} QuickRide Captains.`);
+      await apiRequest("/rides/book", "POST", ride, token);
+      setSuccess(`Ride request sent to ${rideType} QuickRide Captains. ${paymentMode === "CASH" ? "Pay in cash after the ride." : "This demo records your selected payment method but does not process digital payments. Pay the driver directly."}`);
       setPickup("");
       setPickupPlace(null);
       setDrop("");
@@ -182,7 +153,6 @@ export default function RideBookingForm({ onBook }) {
       onBook?.();
     } catch (err) {
       setError(err.message);
-      if (createdRide && paymentMode !== "CASH") onBook?.();
     } finally {
       setBusy(false);
     }
@@ -255,7 +225,7 @@ export default function RideBookingForm({ onBook }) {
               </div>
 
               <button type="button" onClick={bookRide} disabled={busy || !rideType || selectedFare == null} className="w-full rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white shadow hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">
-                {busy ? "Processing securely…" : selectedFare == null ? "Select a vehicle to continue" : `${paymentMode === "CASH" ? "Confirm & request" : "Continue to secure payment"} ${rideType} · ₹${Number(coupon?.code === couponCode.trim() && coupon?.rideType === rideType ? coupon.fare : selectedFare).toFixed(2)}`}
+                {busy ? "Sending request…" : selectedFare == null ? "Select a vehicle to continue" : `Confirm & request ${rideType} · ₹${Number(coupon?.code === couponCode.trim() && coupon?.rideType === rideType ? coupon.fare : selectedFare).toFixed(2)}`}
               </button>
             </div>
           )}

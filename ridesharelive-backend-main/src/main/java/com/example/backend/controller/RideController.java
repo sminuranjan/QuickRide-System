@@ -38,9 +38,13 @@ public class RideController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Only riders can book a ride");
         }
         ride.setRiderId(rider.getId());
-        boolean online = "UPI".equalsIgnoreCase(ride.getPaymentMode()) || "CARD".equalsIgnoreCase(ride.getPaymentMode());
-        ride.setStatus(online ? Ride.Status.PAYMENT_PENDING : Ride.Status.REQUESTED);
-        ride.setPaymentStatus(online ? "PENDING" : "CASH_DUE");
+        String paymentMode = ride.getPaymentMode();
+        if (paymentMode == null || !java.util.Set.of("CASH", "UPI", "CARD").contains(paymentMode.toUpperCase())) {
+            return ResponseEntity.badRequest().body("Choose Cash, UPI, or Card");
+        }
+        ride.setPaymentMode(paymentMode.toUpperCase());
+        ride.setStatus(Ride.Status.REQUESTED);
+        ride.setPaymentStatus("CASH".equalsIgnoreCase(paymentMode) ? "CASH_DUE" : "NOT_PROCESSED");
         Ride savedRide = rideService.bookRide(ride);
 
         return ResponseEntity.ok(savedRide);

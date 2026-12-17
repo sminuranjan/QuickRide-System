@@ -9,8 +9,6 @@ export default function RideStatus({ ride, onComplete }) {
   const [currentRide, setCurrentRide] = useState(ride);
   const [startOtp, setStartOtp] = useState("");
   const [arrivalError, setArrivalError] = useState("");
-  const [paymentError, setPaymentError] = useState("");
-  const [paying, setPaying] = useState(false);
   const token = localStorage.getItem("token");
 
   useEffect(() => {
@@ -68,30 +66,7 @@ export default function RideStatus({ ride, onComplete }) {
 
   if (!currentRide) return null;
 
-  if (currentRide.status === "PAYMENT_PENDING") return (
-    <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow">
-      <h2 className="text-xl font-bold text-amber-900">Payment pending</h2>
-      <p className="mt-2 text-amber-800">This ride has not been sent to drivers. Complete payment below to request your ride. If you were charged but the ride remains pending, retry once or contact support.</p>
-      <p className="mt-2">Ride #{currentRide.id} · ₹{Number(currentRide.fare).toFixed(2)}</p>
-      <button type="button" disabled={paying} onClick={async () => {
-        setPaying(true); setPaymentError("");
-        try {
-          const order = await apiRequest(`/payments/ride/${currentRide.id}/order`, "POST", {}, token);
-          if (!window.Razorpay) await new Promise((resolve, reject) => { const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = resolve; s.onerror = () => reject(new Error("Could not load secure checkout.")); document.body.appendChild(s); });
-          await new Promise((resolve, reject) => {
-            const checkout = new window.Razorpay({ key: order.keyId, amount: order.amount, currency: order.currency, name: order.name, description: order.description, order_id: order.orderId,
-              handler: async (response) => { try { await apiRequest(`/payments/ride/${currentRide.id}/verify`, "POST", response, token); resolve(); onComplete?.(); } catch (error) { reject(error); } },
-              modal: { ondismiss: () => reject(new Error("Payment was not completed. The ride remains pending.")) },
-            });
-            checkout.on("payment.failed", (event) => reject(new Error(event.error?.description || "Payment failed.")));
-            checkout.open();
-          });
-        } catch (error) { setPaymentError(error.message); }
-        finally { setPaying(false); }
-      }} className="mt-4 rounded-lg bg-blue-700 px-4 py-2 font-bold text-white disabled:opacity-60">{paying ? "Opening secure checkout…" : "Pay securely with Razorpay"}</button>
-      {paymentError && <p role="alert" className="mt-3 text-sm text-red-700">{paymentError}</p>}
-    </div>
-  );
+  if (currentRide.status === "PAYMENT_PENDING") return <p className="mb-4 rounded-xl bg-amber-50 p-4 text-amber-900">This older ride is pending payment. Please cancel it or contact support before booking another ride.</p>;
 
   if (currentRide.status === "CANCELLED") return null;
 

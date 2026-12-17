@@ -52,7 +52,6 @@ public class Ride {
 
     private String paymentMode;
     private String paymentStatus;
-    private String razorpayOrderId;
     private String couponCode;
 
     @Enumerated(EnumType.STRING)

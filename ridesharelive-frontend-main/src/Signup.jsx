@@ -7,7 +7,6 @@ export default function Signup({ onSignup, initialRole = "RIDER", roleLocked = f
   const [password, setPassword] = useState("");
   const [role, setRole] = useState(initialRole);
   const [drivingLicenseNumber, setDrivingLicenseNumber] = useState("");
-  const [licenseConsent, setLicenseConsent] = useState(false);
   const [vehicleCategory, setVehicleCategory] = useState("Bike");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -24,31 +23,12 @@ export default function Signup({ onSignup, initialRole = "RIDER", roleLocked = f
         password,
         role,
         drivingLicenseNumber,
-        licenseConsent,
         vehicleCategory,
       });
       setSuccess(data.message || "Signup successful.");
       onSignup && onSignup(data);
     } catch (err) {
       setError("Sign-up failed: " + err.message);
-    }
-  };
-
-  const handleExistingDriver = async () => {
-    setError("");
-    setSuccess("");
-    try {
-      const data = await apiRequest("/auth/driver-application", "POST", {
-        email,
-        password,
-        drivingLicenseNumber,
-        licenseConsent,
-        vehicleCategory,
-      });
-      setSuccess(data.message);
-      onSignup?.(data);
-    } catch (err) {
-      setError(`Could not update QuickRide Captain details: ${err.message}`);
     }
   };
 
@@ -91,7 +71,6 @@ export default function Signup({ onSignup, initialRole = "RIDER", roleLocked = f
         onChange={(e) => {
           setRole(e.target.value);
           onRoleChange?.(e.target.value);
-          setLicenseConsent(false);
         }}
       >
         <option value="RIDER">Rider</option>
@@ -116,17 +95,7 @@ export default function Signup({ onSignup, initialRole = "RIDER", roleLocked = f
             onChange={(e) => setDrivingLicenseNumber(e.target.value)}
             required
           />
-          <label className="flex items-start gap-2 text-sm text-gray-700">
-            <input
-              type="checkbox"
-              checked={licenseConsent}
-              onChange={(e) => setLicenseConsent(e.target.checked)}
-              required
-              className="mt-1"
-            />
-            <span>I consent to encrypted storage of my license number for verification. QuickRide Captain sign-in stays disabled until review is complete.</span>
-          </label>
-          <p className="text-xs text-amber-900">This demo uses pending manual review until the API Setu verification contract is configured.</p>
+          <p className="text-xs text-amber-900">The licence number is checked for valid format only; government verification is not performed.</p>
         </div>
       )}
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
@@ -137,11 +106,6 @@ export default function Signup({ onSignup, initialRole = "RIDER", roleLocked = f
       >
         Sign Up
       </button>
-      {role === "DRIVER" && (
-        <button type="button" onClick={handleExistingDriver} className="w-full rounded border border-amber-500 py-2 font-semibold text-amber-900 hover:bg-amber-50">
-          Update an existing QuickRide Captain account
-        </button>
-      )}
       {success && onSignup && (
         <button type="button" onClick={() => onSignup()} className="w-full rounded border border-blue-600 py-2 font-semibold text-blue-700">
           Go to Login

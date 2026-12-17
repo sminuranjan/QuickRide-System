@@ -50,7 +50,7 @@ public class UserService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid-looking driving license number");
             }
             user.setDrivingLicenseNumber(encryptLicenseNumber(licenseNumber));
-            user.setLicenseVerificationStatus("PENDING");
+            user.setLicenseVerificationStatus("FORMAT_VALIDATED");
         } else {
             user.setVehicleCategory(null);
             user.setDrivingLicenseNumber(null);
@@ -74,9 +74,6 @@ public class UserService {
         if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email or password is incorrect");
         }
-        if (!licenseConsent) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Consent is required to store the license number for review");
-        }
         if (vehicleCategory == null || !java.util.Set.of("Bike", "Car", "Premium", "Car XL", "Parcel Bike")
                 .contains(vehicleCategory)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a vehicle category");
@@ -88,7 +85,7 @@ public class UserService {
         }
         user.setVehicleCategory(vehicleCategory);
         user.setDrivingLicenseNumber(encryptLicenseNumber(normalizedLicense));
-        user.setLicenseVerificationStatus("PENDING");
+        user.setLicenseVerificationStatus("FORMAT_VALIDATED");
         user.setLicenseReviewedAt(null);
         user.setLicenseReviewedBy(null);
         return userRepository.save(user);

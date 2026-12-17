@@ -23,6 +23,7 @@ import com.example.backend.service.UserService;
 import lombok.Data;
 
 @RestController
+@Deprecated
 @RequestMapping("/admin/drivers")
 public class LicenseReviewController {
 
