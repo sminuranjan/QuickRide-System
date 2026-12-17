@@ -189,6 +189,7 @@ export default function DriverDashboard() {
                   </div>
                   {ride.status === "ACCEPTED" && (
                     <div className="mt-4">
+                      <p className="mb-2 text-sm text-slate-600">Arrival is checked against the rider's recent shared location when available, otherwise against the booked pickup pin. The driver must be within 150 m.</p>
                       <button
                         className="rounded bg-yellow-500 px-4 py-2 font-semibold text-white"
                         onClick={() => reportArrival(ride.id)}

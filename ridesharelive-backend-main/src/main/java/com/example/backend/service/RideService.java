@@ -166,12 +166,20 @@ public class RideService {
         ride.setDriverLocationUpdatedAt(Instant.now());
         ride.setDriverArrivalReported(true);
 
-        if (ride.getPickupLatitude() != null && ride.getPickupLongitude() != null) {
-            double distanceMeters = distanceMeters(latitude, longitude, ride.getPickupLatitude(), ride.getPickupLongitude());
+        boolean riderLocationIsFresh = ride.getRiderLatitude() != null && ride.getRiderLongitude() != null
+                && ride.getRiderLocationUpdatedAt() != null
+                && ride.getRiderLocationUpdatedAt().isAfter(Instant.now().minusSeconds(120));
+        Double arrivalTargetLatitude = riderLocationIsFresh ? ride.getRiderLatitude() : ride.getPickupLatitude();
+        Double arrivalTargetLongitude = riderLocationIsFresh ? ride.getRiderLongitude() : ride.getPickupLongitude();
+
+        if (arrivalTargetLatitude != null && arrivalTargetLongitude != null) {
+            double distanceMeters = distanceMeters(latitude, longitude, arrivalTargetLatitude, arrivalTargetLongitude);
             if (distanceMeters > 150) {
                 ride.setDriverArrivalReported(false);
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "You must be within 150 meters of the GPS pickup location to report arrival");
+                        riderLocationIsFresh
+                                ? "Move within 150 meters of the rider's recent live location, then report arrival again"
+                                : "Move within 150 meters of the booked pickup location, then report arrival again");
             }
             ride.setStatus(Ride.Status.ARRIVED);
         }
