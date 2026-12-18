@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000" role="img" aria-labelledby="title desc">
+  <title id="title">QuickRide start-to-finish ride workflow</title>
+  <desc id="desc">A colorful sequential flow from signup and login through rider booking, driver acceptance, GPS arrival, OTP ride start, completion, and logout.</desc>
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0f7ff"/><stop offset="1" stop-color="#fff2f6"/></linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#087f72"/><stop offset=".55" stop-color="#2861cf"/><stop offset="1" stop-color="#7652c9"/></linearGradient>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#18314f" flood-opacity=".13"/></filter>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#95a5bb"/></marker>
+    <style>.h{font:800 37px system-ui,sans-serif;fill:#fff}.sub{font:16px system-ui,sans-serif;fill:#eef4ff}.head{font:700 17px system-ui,sans-serif;fill:#182a43}.body{font:14px system-ui,sans-serif;fill:#52677f}.mini{font:12px system-ui,sans-serif;fill:#6b7d91}.num{font:800 16px system-ui,sans-serif;fill:white}.line{stroke:#98a8bd;stroke-width:3;fill:none;marker-end:url(#a)}.card{filter:url(#s)}</style>
+  </defs>
+  <rect width="1500" height="1000" rx="30" fill="url(#bg2)"/>
+  <rect x="0" y="0" width="1500" height="155" rx="30" fill="url(#header)"/><path d="M0 126h1500v29H0" fill="url(#header)"/>
+  <text x="750" y="70" text-anchor="middle" class="h">Your ride, from start to finish</text>
+  <text x="750" y="106" text-anchor="middle" class="sub">QuickRide end-to-end demo · Rider + Captain</text>
+  <g class="card"><rect x="90" y="205" width="380" height="125" rx="22" fill="#fff" stroke="#a9dfd1" stroke-width="2"/><circle cx="145" cy="267" r="30" fill="#0da585"/><text x="145" y="274" text-anchor="middle" font-size="27" fill="#fff">✍</text><text x="195" y="250" class="head">1 · Sign up</text><text x="195" y="278" class="body">Choose Rider or Captain</text><text x="195" y="301" class="mini">Captain enters vehicle + licence number</text></g>
+  <path d="M470 268h75" class="line"/>
+  <g class="card"><rect x="560" y="205" width="380" height="125" rx="22" fill="#fff" stroke="#bfd2ff" stroke-width="2"/><circle cx="615" cy="267" r="30" fill="#4776df"/><text x="615" y="275" text-anchor="middle" font-size="27" fill="#fff">🔑</text><text x="665" y="250" class="head">2 · Sign in</text><text x="665" y="278" class="body">Email + password</text><text x="665" y="301" class="mini">Backend returns a JWT login session</text></g>
+  <path d="M940 268h75" class="line"/>
+  <g class="card"><rect x="1030" y="205" width="380" height="125" rx="22" fill="#fff" stroke="#e2c9ff" stroke-width="2"/><circle cx="1085" cy="267" r="30" fill="#8757cc"/><text x="1085" y="275" text-anchor="middle" font-size="27" fill="#fff">🧭</text><text x="1135" y="250" class="head">3 · Open dashboard</text><text x="1135" y="278" class="body">Rider books · Captain drives</text><text x="1135" y="301" class="mini">The app shows role-specific screens</text></g>
+
+  <!-- rider row -->
+  <rect x="65" y="390" width="1370" height="210" rx="28" fill="#e6faf3" stroke="#b8e9d8" stroke-width="2"/>
+  <rect x="88" y="410" width="130" height="38" rx="19" fill="#10a881"/><text x="153" y="435" text-anchor="middle" class="num">RIDER</text>
+  <g class="card"><rect x="100" y="470" width="260" height="95" rx="17" fill="#fff"/><text x="122" y="503" class="head">4 · Enter route</text><text x="122" y="530" class="body">Pickup + destination</text><text x="122" y="551" class="mini">Confirm locations and distance</text></g>
+  <path d="M360 518h44" class="line"/>
+  <g class="card"><rect x="420" y="470" width="260" height="95" rx="17" fill="#fff"/><text x="442" y="503" class="head">5 · Select trip</text><text x="442" y="530" class="body">Vehicle, fare, payment choice</text><text x="442" y="551" class="mini">Cash / UPI / Card selection</text></g>
+  <path d="M680 518h44" class="line"/>
+  <g class="card"><rect x="740" y="470" width="260" height="95" rx="17" fill="#fff"/><text x="762" y="503" class="head">6 · Request ride</text><text x="762" y="530" class="body">Request goes to matching</text><text x="762" y="551" class="mini">vehicle-category Captains</text></g>
+  <path d="M1000 518h44" class="line"/>
+  <g class="card"><rect x="1060" y="470" width="330" height="95" rx="17" fill="#fff"/><text x="1082" y="503" class="head">7 · Track the Captain</text><text x="1082" y="530" class="body">See ride status and location</text><text x="1082" y="551" class="mini">OTP appears after arrival is confirmed</text></g>
+
+  <!-- driver row -->
+  <rect x="65" y="635" width="1370" height="210" rx="28" fill="#fff4df" stroke="#f6d69b" stroke-width="2"/>
+  <rect x="88" y="655" width="150" height="38" rx="19" fill="#e9951c"/><text x="163" y="680" text-anchor="middle" class="num">CAPTAIN</text>
+  <g class="card"><rect x="100" y="715" width="260" height="95" rx="17" fill="#fff"/><text x="122" y="748" class="head">8 · See request</text><text x="122" y="775" class="body">Matching category appears</text><text x="122" y="796" class="mini">Captain accepts the ride</text></g>
+  <path d="M360 763h44" class="line"/>
+  <g class="card"><rect x="420" y="715" width="260" height="95" rx="17" fill="#fff"/><text x="442" y="748" class="head">9 · Go to pickup</text><text x="442" y="775" class="body">Location sharing is enabled</text><text x="442" y="796" class="mini">Browser/device location required</text></g>
+  <path d="M680 763h44" class="line"/>
+  <g class="card"><rect x="740" y="715" width="260" height="95" rx="17" fill="#fff"/><text x="762" y="748" class="head">10 · Report arrival</text><text x="762" y="775" class="body">GPS must be within 150 metres</text><text x="762" y="796" class="mini">Rider receives the start OTP</text></g>
+  <path d="M1000 763h44" class="line"/>
+  <g class="card"><rect x="1060" y="715" width="330" height="95" rx="17" fill="#fff"/><text x="1082" y="748" class="head">11 · Start + complete</text><text x="1082" y="775" class="body">Enter OTP → complete at drop</text><text x="1082" y="796" class="mini">Ride status and history update</text></g>
+
+  <!-- backend and logout -->
+  <path d="M750 845v42" class="line"/>
+  <g class="card"><rect x="210" y="900" width="470" height="66" rx="20" fill="#fff" stroke="#cbd8e8" stroke-width="2"/><text x="445" y="928" text-anchor="middle" class="head">Backend + database support each step</text><text x="445" y="950" text-anchor="middle" class="mini">React/Vite → Spring Boot REST API → PostgreSQL</text></g>
+  <path d="M680 933h95" class="line"/>
+  <g class="card"><rect x="795" y="900" width="470" height="66" rx="20" fill="url(#header)"/><text x="1030" y="928" text-anchor="middle" class="head" fill="#fff">12 · Sign out</text><text x="1030" y="950" text-anchor="middle" class="mini" fill="#eef4ff">JWT removed · session ends</text></g>
+</svg>
